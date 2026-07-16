@@ -20,6 +20,7 @@ from datetime import date, timedelta
 from typing import Any
 
 from app.rulebook.l0_base import format_test_case_id, format_zip5
+from app.rulebook.geo import geo_for_state
 from app.rulebook.primitives import (
     parse_date as _parse_date,
     format_date_slash as _fmt_date,
@@ -820,6 +821,34 @@ class HoHandler(_SpgPersonalLinesHandler):
     _property_frags = ("dwelling",)         # HO Dwelling
     _product_default = "HO-3 Homeowners"
     _force_open_claims_no = True            # HO-011: Any Open Claims? always "No"
+
+    def post_process(
+        self,
+        rows: list[dict[str, Any]],
+        sheet_name: str,
+        special_instruction: str,
+        previous_sheets_data: dict[str, list[dict[str, Any]]] | None = None,
+    ) -> list[dict[str, Any]]:
+        rows = super().post_process(
+            rows,
+            sheet_name,
+            special_instruction,
+            previous_sheets_data,
+        )
+        if self.detect_sheet_type(sheet_name) != "property":
+            return rows
+
+        binding_states = {
+            _tid(policy): str(policy.get(_find_col(policy, "binding state") or "") or "").strip().upper()
+            for policy in _policy_info_rows(previous_sheets_data)
+        }
+        for index, row in enumerate(rows):
+            zip_key = _find_col(row, "dwelling zip")
+            geography = geo_for_state(binding_states.get(_tid(row), ""))
+            if zip_key and geography:
+                _, zip_code = _spread_pick(index, geography, seed=_col_seed(zip_key))
+                row[zip_key] = zip_code
+        return rows
 
     def _uw_history_rules(self, reuse_rule: str) -> str:
         return f"""
