@@ -30,6 +30,7 @@ STATE_GEO: dict[str, tuple[tuple[str, str], ...]] = {
     "CA": (("Los Angeles", "90012"), ("San Diego", "92101"), ("Sacramento", "95814")),
     "CO": (("Denver", "80202"), ("Colorado Springs", "80903"), ("Boulder", "80302")),
     "CT": (("Hartford", "06103"), ("New Haven", "06510"), ("Stamford", "06901")),
+    "DC": (("Washington", "20001"), ("Washington", "20002"), ("Washington", "20009")),
     "DE": (("Wilmington", "19801"), ("Dover", "19901"), ("Newark", "19711")),
     "FL": (("Miami", "33130"), ("Orlando", "32801"), ("Tampa", "33602")),
     "GA": (("Atlanta", "30303"), ("Savannah", "31401"), ("Augusta", "30901")),

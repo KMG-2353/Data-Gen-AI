@@ -23,7 +23,8 @@ from app.rulebook.variety import enforce_address_consistency, enforce_variety_fi
 # SPG rater family that shares the universal dropdown-variety contract
 # (phone/fax format + address-state spread). RRG/IMS/PAP manage their own
 # (restricted) states and are intentionally excluded.
-_SPG_LOBS = frozenset({"IM", "DW", "HO", "CARGO", "APD", "WH"})
+_SPG_LOBS = frozenset({"IM", "DW", "HO", "CARGO", "APD", "WH", "CPGL"})
+from app.policies.spg_cpgl import CPGL_BINDING_STATES as _CPGL_STATES
 from app.policies.ims import (
     canonical_sheet_name as _ims_canonical_sheet_name,
     extract_lob_flags as _ims_extract_lob_flags,
@@ -352,7 +353,13 @@ async def generate_data(request: dict):
                 and sheet_type != "scenario_details"
                 and data
             ):
-                data = enforce_variety_fields(data, state_selection=state_selection)
+                # CPGL restricts every risk/address state to the eligible footprint
+                # (VA/MD/DC/PA/NC/WV/DE) — locations outside it are ineligible — so
+                # when the UI supplies no state filter, the footprint IS the pool.
+                _variety_states = state_selection
+                if policy_type == "CPGL" and not state_selection:
+                    _variety_states = list(_CPGL_STATES)
+                data = enforce_variety_fields(data, state_selection=_variety_states)
 
             # IMS: once the Policy sheet is done, extract LOB flags so later
             # sub-sheets can be filtered (Defect #216: LOB=No → drop row).

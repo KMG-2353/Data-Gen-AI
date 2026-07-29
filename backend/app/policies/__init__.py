@@ -19,6 +19,7 @@ from .im import ImHandler
 from .spg_pl import DwHandler, HoHandler
 from .spg_auto import CargoHandler, ApdHandler
 from .spg_wh import WhHandler
+from .spg_cpgl import CpglHandler
 
 
 _HANDLERS: dict[str, PolicyHandler] = {
@@ -32,6 +33,7 @@ _HANDLERS: dict[str, PolicyHandler] = {
     "CARGO": CargoHandler(),
     "APD": ApdHandler(),
     "WH": WhHandler(),
+    "CPGL": CpglHandler(),
 }
 
 

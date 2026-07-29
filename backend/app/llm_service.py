@@ -286,6 +286,9 @@ def detect_policy_type(filename: str) -> str:
         return "PAP"
     if name.startswith("MCA"):
         return "MCA"
+    # SPG Commercial Package rater (filename like "SPG_CPGL_...").
+    if "CPGL" in name:
+        return "CPGL"
     # SPG Inland Marine rater (filename like "SPG_IM_Rater_...").
     if name.startswith("SPG_IM") or "IM_RATER" in name:
         return "IM"
@@ -394,6 +397,18 @@ def detect_policy_type_from_headers(headers_by_sheet: dict) -> str:
         return "APD"
     if has_commodities and has_power_units:
         return "CARGO"
+
+    # SPG CPGL (Commercial Package — Property + GL): a distinctive combination of
+    # CP + GL numbered sheets ("02_CP_Locations", "03_CP_Buildings",
+    # "04_GL_ClassCodes", "09_CP_OccupancyQ" …). Two or more of these tokens is a
+    # confident CPGL signature. Checked before IM / GENERIC.
+    cpgl_tokens = [
+        "cp locations", "cp buildings", "gl classcodes", "gl vacantq",
+        "cp occupancyq", "cp optcoverages", "cp losspayees",
+    ]
+    cpgl_hits = sum(1 for kw in cpgl_tokens if any(kw in s for s in sheets_norm))
+    if cpgl_hits >= 2:
+        return "CPGL"
 
     # IM (SPG Inland Marine rater): an Equipment + Misc Articles + Loss Payees
     # signature, the numbered "IM Equipment" / "IM MiscArticles" tokens, or the
