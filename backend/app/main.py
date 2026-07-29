@@ -36,6 +36,9 @@ from app.policies.pap_quincy import (
     enforce_pap_state_selection as _pap_enforce_state_selection,
     enforce_pap_policy_field_rules as _pap_enforce_field_rules,
 )
+from app.policies.mpa import (
+    enforce_personal_auto_vehicle_fields as _enforce_personal_auto_vehicle_fields,
+)
 from app.address_service import generate_verified_addresses as _generate_verified_addresses
 from app.llm_service import configure_openai as _configure_openai
 
@@ -179,6 +182,10 @@ async def generate_data(request: dict):
         # Cache it so subsequent generate calls for same session are fast
         sessions[session_id]["policy_type"] = policy_type
     handler = get_handler(policy_type)
+    personal_auto_selected = any(
+        str(lob).strip().lower() in {"personal auto policy", "pap"}
+        for lob in lob_selection
+    )
     print(f"Detected policy_type={policy_type} for filename='{filename}'")
 
     # -------------------------------------------------------------------------
@@ -340,6 +347,12 @@ async def generate_data(request: dict):
                 special_instruction=augmented_special,
                 previous_sheets_data=previous_sheets_data if previous_sheets_data else None,
             )
+
+            # UI-selected Personal Auto is independent of filename/header routing.
+            # Apply the linked vehicle identity rule to any uploaded workbook that
+            # exposes a VIN column. MPA already applies the same rule in its handler.
+            if personal_auto_selected and policy_type != "MPA" and data:
+                data = _enforce_personal_auto_vehicle_fields(data, augmented_special)
 
             # SPG family (IM/DW/HO/Cargo/APD): universal dropdown-variety pass —
             # snap phone/fax to U.S. format and fan address-state columns across

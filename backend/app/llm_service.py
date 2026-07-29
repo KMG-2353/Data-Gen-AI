@@ -286,6 +286,8 @@ def detect_policy_type(filename: str) -> str:
         return "PAP"
     if name.startswith("MCA"):
         return "MCA"
+    if name.startswith("MPA"):
+        return "MPA"
     # SPG Commercial Package rater (filename like "SPG_CPGL_...").
     if "CPGL" in name:
         return "CPGL"
@@ -367,6 +369,16 @@ def detect_policy_type_from_headers(headers_by_sheet: dict) -> str:
     # ("01_Policy_Info", "03_IM_Equipment", "09_APD_LossPayees") onto the same
     # spaced tokens the older templates used, so one set of checks matches both.
     sheets_norm = [_normalize_sheet_name(s) for s in headers_by_sheet.keys()]
+
+    # MPA: flat monoline-personal-auto header used by the existing frontend LOB.
+    # Require the linked vehicle triplet plus a Ph1 state field so unrelated
+    # single-sheet vehicle schedules do not get misrouted.
+    mpa_vehicle_headers = {"vin", "make model", "model year"}
+    if (
+        mpa_vehicle_headers.issubset(set(all_headers_lower))
+        and any(h == "ph1 state" for h in all_headers_lower)
+    ):
+        return "MPA"
 
     # SPG Wind/Hail rater: a Locations schedule keyed off a binding state derived
     # from Location 1. Checked first — its WH-tokened sheets are distinctive.
