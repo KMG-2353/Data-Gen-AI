@@ -29,10 +29,48 @@ MPA_HEADERS = [
 ]
 
 
+def test_local_vehicle_catalog_has_fifty_unique_checksum_valid_vins():
+    """The local catalog is pre-verified with NHTSA; guard its basic integrity."""
+    values = {str(number): number for number in range(10)}
+    for value, characters in enumerate(("AJ", "BKS", "CLT", "DMU", "ENV", "FW", "GPX", "HY", "RZ"), 1):
+        values.update({character: value for character in characters})
+    weights = (8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2)
+
+    vins = [vehicle.vin for vehicle in mpa._VEHICLES]
+    assert len(vins) == 50
+    assert len(set(vins)) == 50
+    for vin in vins:
+        remainder = sum(values[character] * weight for character, weight in zip(vin, weights)) % 11
+        assert vin[8] == ("X" if remainder == 10 else str(remainder))
+
+
 def test_mpa_sample_header_routes_to_existing_mpa_backend_path():
     assert detect_policy_type("MPA.xlsx") == "MPA"
     assert detect_policy_type_from_headers({"Sheet1": MPA_HEADERS}) == "MPA"
     assert get_handler("MPA").policy_type == "MPA"
+
+
+def test_mpa_model_only_header_routes_to_mpa_backend_path():
+    headers = [
+        "Ph1 State",
+        "VIN Number",
+        "Model",
+        "Model Year",
+    ]
+
+    assert detect_policy_type_from_headers({"Sheet1": headers}) == "MPA"
+
+
+def test_customer_flat_model_headers_route_to_mpa_backend_path():
+    headers = [
+        "Drivers License State",
+        "State",
+        "VIN Number",
+        "Model",
+        "Model Year",
+    ]
+
+    assert detect_policy_type_from_headers({"Sheet1": headers}) == "MPA"
 
 
 def test_selected_state_rows_receive_clean_vin_and_matching_vehicle_details():
@@ -60,11 +98,8 @@ def test_selected_state_rows_receive_clean_vin_and_matching_vehicle_details():
     )
 
     decoded_triplets = {
-        ("2T1BU40E09C096800", "TOYOTA COROLLA", 2009),
-        ("1FAHP3FN2AW144804", "FORD FOCUS", 2010),
-        ("5YJ3E1EB9NF256001", "TESLA MODEL 3", 2022),
-        ("JF2SKAAC6MH498991", "SUBARU FORESTER", 2021),
-        ("1C4GJXAG2LW143520", "JEEP WRANGLER", 2020),
+        (vehicle.vin, vehicle.make_model, vehicle.model_year)
+        for vehicle in mpa._VEHICLES
     }
 
     assert all(row["Ph1 State"] == "TX" for row in result)
@@ -102,6 +137,47 @@ def test_special_rule_vin_overrides_generated_vehicle_and_sets_its_decoded_field
             "Model Year": 2022,
         }
     ]
+
+
+def test_standalone_model_header_is_rewritten_with_the_vin_and_year():
+    rows = [
+        {"VIN Number": "2T1BU40E09C096800", "Model": "CR-V", "Model Year": 2009},
+        {"VIN Number": "1FAHP3FN2AW144804", "Model": "RAV4", "Model Year": 2010},
+        {"VIN Number": "5YJ3E1EB9NF256001", "Model": "Accord", "Model Year": 2022},
+        {"VIN Number": "JF2SKAAC6MH498991", "Model": "Explorer", "Model Year": 2021},
+        {"VIN Number": "1C4GJXAG2LW143520", "Model": "Camry", "Model Year": 2020},
+    ]
+
+    result = get_handler("MPA").post_process(rows, "Sheet1", special_instruction="")
+
+    expected = [mpa._generated_vehicle(index) for index in range(len(rows))]
+    assert [row["Model"] for row in result] == [vehicle.model for vehicle in expected]
+    assert [row["Model Year"] for row in result] == [
+        vehicle.model_year for vehicle in expected
+    ]
+    assert [row["VIN Number"] for row in result] == [vehicle.vin for vehicle in expected]
+
+
+def test_flat_customer_rows_receive_matching_and_model_diverse_vehicle_fields():
+    rows = [
+        {
+            "Drivers License State": "NH",
+            "State": "NH",
+            "VIN Number": "wrong",
+            "Model": "wrong",
+            "Model Year": 1900,
+        }
+        for _ in range(5)
+    ]
+
+    result = get_handler("MPA").post_process(rows, "Sheet1", special_instruction="")
+    triplets = {(vehicle.vin, vehicle.model, vehicle.model_year) for vehicle in mpa._VEHICLES}
+
+    assert all(
+        (row["VIN Number"], row["Model"], row["Model Year"]) in triplets
+        for row in result
+    )
+    assert len({row["Model"] for row in result}) == 5
 
 
 def test_uncatalogued_special_rule_vin_is_cleanly_decoded_through_nhtsa(monkeypatch):
@@ -193,8 +269,9 @@ def test_personal_auto_ui_selection_enforces_vehicle_identity_for_any_filename(m
     finally:
         main.sessions.pop(session_id, None)
 
+    expected = mpa._generated_vehicle(0)
     assert row == {
-        "Vehicle (VIN)": "5YJ3E1EB9NF256001",
-        "Make/Model": "TESLA MODEL 3",
-        "Model Year": 2022,
+        "Vehicle (VIN)": expected.vin,
+        "Make/Model": expected.make_model,
+        "Model Year": expected.model_year,
     }

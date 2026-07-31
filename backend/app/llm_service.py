@@ -371,12 +371,17 @@ def detect_policy_type_from_headers(headers_by_sheet: dict) -> str:
     sheets_norm = [_normalize_sheet_name(s) for s in headers_by_sheet.keys()]
 
     # MPA: flat monoline-personal-auto header used by the existing frontend LOB.
-    # Require the linked vehicle triplet plus a Ph1 state field so unrelated
-    # single-sheet vehicle schedules do not get misrouted.
-    mpa_vehicle_headers = {"vin", "make model", "model year"}
+    # Require the linked vehicle triplet plus a policy state field so unrelated
+    # single-sheet vehicle schedules do not get misrouted.  Customer flat files
+    # commonly label it simply ``State`` rather than ``Ph1 State``.
+    # Customer MPA templates use either a combined "Make Model" field or a
+    # standalone "Model" field.  Both are linked to VIN and Model Year.
+    mpa_model_headers = {"make model", "make/model", "model", "vehicle model"}
     if (
-        mpa_vehicle_headers.issubset(set(all_headers_lower))
-        and any(h == "ph1 state" for h in all_headers_lower)
+        any("vin" in header for header in all_headers_lower)
+        and "model year" in all_headers_lower
+        and any(header in mpa_model_headers for header in all_headers_lower)
+        and any(h in {"ph1 state", "state"} for h in all_headers_lower)
     ):
         return "MPA"
 
