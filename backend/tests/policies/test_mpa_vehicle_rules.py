@@ -30,16 +30,25 @@ MPA_HEADERS = [
 ]
 
 
-def test_local_vehicle_catalog_has_fifty_unique_checksum_valid_vins():
-    """The local catalog is pre-verified with NHTSA; guard its basic integrity."""
+def test_local_vehicle_catalog_has_exactly_the_five_supported_vehicle_identities():
+    """Generation must keep VIN, make, model, and year in the approved order."""
     values = {str(number): number for number in range(10)}
     for value, characters in enumerate(("AJ", "BKS", "CLT", "DMU", "ENV", "FW", "GPX", "HY", "RZ"), 1):
         values.update({character: value for character in characters})
     weights = (8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2)
 
     vins = [vehicle.vin for vehicle in mpa._VEHICLES]
-    assert len(vins) == 50
-    assert len(set(vins)) == 50
+    assert [
+        (vehicle.vin, vehicle.make, vehicle.model, vehicle.model_year)
+        for vehicle in mpa._VEHICLES
+    ] == [
+        ("1FAHP3FN2AW144804", "FORD", "FOCUS", 2010),
+        ("5YJ3E1EB9NF256001", "TESLA", "MODEL 3", 2022),
+        ("JF2SKAAC6MH498991", "SUBARU", "FORESTER", 2021),
+        ("1C4GJXAG2LW143520", "JEEP", "WRANGLER", 2020),
+        ("KL4CJHSB2FB263363", "BUICK", "ENCORE", 2015),
+    ]
+    assert len(set(vins)) == 5
     for vin in vins:
         remainder = sum(values[character] * weight for character, weight in zip(vin, weights)) % 11
         assert vin[8] == ("X" if remainder == 10 else str(remainder))
@@ -306,6 +315,51 @@ def test_standalone_model_header_is_rewritten_with_the_vin_and_year():
     assert [row["VIN Number"] for row in result] == [vehicle.vin for vehicle in expected]
 
 
+def test_make_company_header_is_linked_to_vin_model_and_year():
+    rows = [
+        {
+            "VIN Number": "wrong",
+            "Model": "wrong",
+            "Model Year": 1900,
+            "Make Company": "wrong",
+        }
+        for _ in range(5)
+    ]
+
+    result = get_handler("MPA").post_process(rows, "Sheet1", special_instruction="")
+
+    assert [
+        (
+            row["VIN Number"],
+            row["Model"],
+            row["Model Year"],
+            row["Make Company"],
+        )
+        for row in result
+    ] == [
+        ("1FAHP3FN2AW144804", "FOCUS", 2010, "FORD"),
+        ("5YJ3E1EB9NF256001", "MODEL 3", 2022, "TESLA"),
+        ("JF2SKAAC6MH498991", "FORESTER", 2021, "SUBARU"),
+        ("1C4GJXAG2LW143520", "WRANGLER", 2020, "JEEP"),
+        ("KL4CJHSB2FB263363", "ENCORE", 2015, "BUICK"),
+    ]
+
+
+def test_vehicle_make_header_remains_blank_for_existing_pap_templates():
+    rows = [
+        {
+            "VIN Number": "wrong",
+            "Model": "wrong",
+            "Model Year": 1900,
+            "Vehicle Make": "",
+        }
+    ]
+
+    result = get_handler("MPA").post_process(rows, "Sheet1", special_instruction="")
+
+    assert result[0]["Vehicle Make"] == ""
+
+
 def test_flat_customer_rows_receive_matching_and_model_diverse_vehicle_fields():
     rows = [
         {
@@ -332,10 +386,10 @@ def test_uncatalogued_special_rule_vin_is_cleanly_decoded_through_nhtsa(monkeypa
     payload = {
         "Results": [
             {
-                "VIN": "KL4CJHSB2FB263363",
-                "Make": "BUICK",
-                "Model": "Encore",
-                "ModelYear": "2015",
+                "VIN": "1HGCM82633A004352",
+                "Make": "HONDA",
+                "Model": "Accord",
+                "ModelYear": "2003",
                 "ErrorCode": "0",
                 "ErrorText": "0 - VIN decoded clean",
             }
@@ -352,12 +406,12 @@ def test_uncatalogued_special_rule_vin_is_cleanly_decoded_through_nhtsa(monkeypa
     class FakeRequests:
         @staticmethod
         def get(url, timeout):
-            assert "KL4CJHSB2FB263363" in url
+            assert "1HGCM82633A004352" in url
             assert timeout == 8
             return FakeResponse()
 
     def unused_fake_urlopen(url, timeout):
-        assert "KL4CJHSB2FB263363" in url
+        assert "1HGCM82633A004352" in url
         assert timeout == 8
         raise AssertionError("MPA VIN decoding should use the certificate-aware HTTP client")
 
@@ -368,14 +422,14 @@ def test_uncatalogued_special_rule_vin_is_cleanly_decoded_through_nhtsa(monkeypa
     result = get_handler("MPA").post_process(
         rows,
         "Sheet1",
-        special_instruction="VIN Number: KL4CJHSB2FB263363",
+        special_instruction="VIN Number: 1HGCM82633A004352",
     )
 
     assert result == [
         {
-            "VIN": "KL4CJHSB2FB263363",
-            "Make Model": "BUICK ENCORE",
-            "Model Year": 2015,
+            "VIN": "1HGCM82633A004352",
+            "Make Model": "HONDA ACCORD",
+            "Model Year": 2003,
         }
     ]
 

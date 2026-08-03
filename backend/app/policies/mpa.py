@@ -41,58 +41,13 @@ class AddressRecord:
 
 # Clean VINs verified against NHTSA vPIC. Keeping a local catalog makes normal
 # generation deterministic and avoids a network dependency per row. Every entry
-# was decoded with vPIC's DecodeVinValues endpoint (ErrorCode 0) on 2026-07-31.
+# was decoded with vPIC's DecodeVinValues endpoint (ErrorCode 0) on 2026-08-03.
 _VEHICLES: tuple[VehicleRecord, ...] = (
-    VehicleRecord("2T1BU40E09C096800", "TOYOTA", "COROLLA", 2009),
-    VehicleRecord("2T1BU40EX9C700000", "TOYOTA", "COROLLA", 2009),
-    VehicleRecord("2T1BU40E19C700001", "TOYOTA", "COROLLA", 2009),
-    VehicleRecord("2T1BU40E39C700002", "TOYOTA", "COROLLA", 2009),
-    VehicleRecord("2T1BU40E59C700003", "TOYOTA", "COROLLA", 2009),
-    VehicleRecord("2T1BU40E79C700004", "TOYOTA", "COROLLA", 2009),
-    VehicleRecord("2T1BU40E99C700005", "TOYOTA", "COROLLA", 2009),
-    VehicleRecord("2T1BU40E09C700006", "TOYOTA", "COROLLA", 2009),
-    VehicleRecord("2T1BU40E29C700007", "TOYOTA", "COROLLA", 2009),
-    VehicleRecord("2T1BU40E49C700008", "TOYOTA", "COROLLA", 2009),
     VehicleRecord("1FAHP3FN2AW144804", "FORD", "FOCUS", 2010),
-    VehicleRecord("1FAHP3FNXAW710000", "FORD", "FOCUS", 2010),
-    VehicleRecord("1FAHP3FN1AW710001", "FORD", "FOCUS", 2010),
-    VehicleRecord("1FAHP3FN3AW710002", "FORD", "FOCUS", 2010),
-    VehicleRecord("1FAHP3FN5AW710003", "FORD", "FOCUS", 2010),
-    VehicleRecord("1FAHP3FN7AW710004", "FORD", "FOCUS", 2010),
-    VehicleRecord("1FAHP3FN9AW710005", "FORD", "FOCUS", 2010),
-    VehicleRecord("1FAHP3FN0AW710006", "FORD", "FOCUS", 2010),
-    VehicleRecord("1FAHP3FN2AW710007", "FORD", "FOCUS", 2010),
-    VehicleRecord("1FAHP3FN4AW710008", "FORD", "FOCUS", 2010),
     VehicleRecord("5YJ3E1EB9NF256001", "TESLA", "MODEL 3", 2022),
-    VehicleRecord("5YJ3E1EB5NF720000", "TESLA", "MODEL 3", 2022),
-    VehicleRecord("5YJ3E1EB7NF720001", "TESLA", "MODEL 3", 2022),
-    VehicleRecord("5YJ3E1EB9NF720002", "TESLA", "MODEL 3", 2022),
-    VehicleRecord("5YJ3E1EB0NF720003", "TESLA", "MODEL 3", 2022),
-    VehicleRecord("5YJ3E1EB2NF720004", "TESLA", "MODEL 3", 2022),
-    VehicleRecord("5YJ3E1EB4NF720005", "TESLA", "MODEL 3", 2022),
-    VehicleRecord("5YJ3E1EB6NF720006", "TESLA", "MODEL 3", 2022),
-    VehicleRecord("5YJ3E1EB8NF720007", "TESLA", "MODEL 3", 2022),
-    VehicleRecord("5YJ3E1EBXNF720008", "TESLA", "MODEL 3", 2022),
     VehicleRecord("JF2SKAAC6MH498991", "SUBARU", "FORESTER", 2021),
-    VehicleRecord("JF2SKAAC7MH730000", "SUBARU", "FORESTER", 2021),
-    VehicleRecord("JF2SKAAC9MH730001", "SUBARU", "FORESTER", 2021),
-    VehicleRecord("JF2SKAAC0MH730002", "SUBARU", "FORESTER", 2021),
-    VehicleRecord("JF2SKAAC2MH730003", "SUBARU", "FORESTER", 2021),
-    VehicleRecord("JF2SKAAC4MH730004", "SUBARU", "FORESTER", 2021),
-    VehicleRecord("JF2SKAAC6MH730005", "SUBARU", "FORESTER", 2021),
-    VehicleRecord("JF2SKAAC8MH730006", "SUBARU", "FORESTER", 2021),
-    VehicleRecord("JF2SKAACXMH730007", "SUBARU", "FORESTER", 2021),
-    VehicleRecord("JF2SKAAC1MH730008", "SUBARU", "FORESTER", 2021),
     VehicleRecord("1C4GJXAG2LW143520", "JEEP", "WRANGLER", 2020),
-    VehicleRecord("1C4GJXAG3LW740000", "JEEP", "WRANGLER", 2020),
-    VehicleRecord("1C4GJXAG5LW740001", "JEEP", "WRANGLER", 2020),
-    VehicleRecord("1C4GJXAG7LW740002", "JEEP", "WRANGLER", 2020),
-    VehicleRecord("1C4GJXAG9LW740003", "JEEP", "WRANGLER", 2020),
-    VehicleRecord("1C4GJXAG0LW740004", "JEEP", "WRANGLER", 2020),
-    VehicleRecord("1C4GJXAG2LW740005", "JEEP", "WRANGLER", 2020),
-    VehicleRecord("1C4GJXAG4LW740006", "JEEP", "WRANGLER", 2020),
-    VehicleRecord("1C4GJXAG6LW740007", "JEEP", "WRANGLER", 2020),
-    VehicleRecord("1C4GJXAG8LW740008", "JEEP", "WRANGLER", 2020),
+    VehicleRecord("KL4CJHSB2FB263363", "BUICK", "ENCORE", 2015),
 )
 _VEHICLES_BY_VIN = {record.vin: record for record in _VEHICLES}
 
@@ -128,10 +83,8 @@ _VERIFIED_ADDRESSES_BY_STATE = {
     "MA": _MA_ADDRESSES,
 }
 
-# The catalog is deliberately grouped by vehicle identity so each model has
-# multiple valid VINs available.  Generation walks *across* those groups before
-# using another VIN for the same model; otherwise a short export is a run of
-# indistinguishable Corollas/Foci/etc. simply because of catalog ordering.
+# Keep generation in the user-approved vehicle order. Grouping preserves the
+# existing cycling behavior when more than five rows are requested.
 _VEHICLE_GROUPS: tuple[tuple[VehicleRecord, ...], ...] = tuple(
     tuple(record for record in _VEHICLES if (
         record.make,
@@ -331,11 +284,14 @@ def enforce_personal_auto_vehicle_fields(
             vehicle = _generated_vehicle(index)
 
         make_model_key = find_col(row, "make", "model")
+        make_company_key = _column_with_header(row, "Make Company")
         model_key = _standalone_model_col(row)
         model_year_key = find_col(row, "model", "year")
         row[vin_key] = vehicle.vin
         if make_model_key:
             row[make_model_key] = vehicle.make_model
+        if make_company_key:
+            row[make_company_key] = vehicle.make
         if model_key:
             row[model_key] = vehicle.model
         if model_year_key:
