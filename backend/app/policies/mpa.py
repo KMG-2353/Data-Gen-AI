@@ -29,6 +29,16 @@ class VehicleRecord:
         return f"{self.make} {self.model}"
 
 
+@dataclass(frozen=True)
+class AddressRecord:
+    house_number: str
+    street: str
+    apartment: str
+    city: str
+    state: str
+    zip_code: str
+
+
 # Clean VINs verified against NHTSA vPIC. Keeping a local catalog makes normal
 # generation deterministic and avoids a network dependency per row. Every entry
 # was decoded with vPIC's DecodeVinValues endpoint (ErrorCode 0) on 2026-07-31.
@@ -85,6 +95,38 @@ _VEHICLES: tuple[VehicleRecord, ...] = (
     VehicleRecord("1C4GJXAG8LW740008", "JEEP", "WRANGLER", 2020),
 )
 _VEHICLES_BY_VIN = {record.vin: record for record in _VEHICLES}
+
+# Public civic addresses matched exactly by the US Census Geocoder's current
+# public address-range benchmark on 2026-08-03. Apartments remain blank because
+# inventing unit numbers would make otherwise verified addresses inaccurate.
+_NH_ADDRESSES: tuple[AddressRecord, ...] = (
+    AddressRecord("107", "N Main St", "", "Concord", "NH", "03301"),
+    AddressRecord("229", "Main St", "", "Nashua", "NH", "03060"),
+    AddressRecord("1", "Junkins Ave", "", "Portsmouth", "NH", "03801"),
+    AddressRecord("288", "Central Ave", "", "Dover", "NH", "03820"),
+    AddressRecord("3", "Washington St", "", "Keene", "NH", "03431"),
+    AddressRecord("45", "Beacon St E", "", "Laconia", "NH", "03246"),
+    AddressRecord("51", "N Park St", "", "Lebanon", "NH", "03766"),
+    AddressRecord("31", "Wakefield St", "", "Rochester", "NH", "03867"),
+    AddressRecord("12", "School St", "", "Hanover", "NH", "03755"),
+    AddressRecord("10", "Front St", "", "Exeter", "NH", "03833"),
+)
+_MA_ADDRESSES: tuple[AddressRecord, ...] = (
+    AddressRecord("795", "Massachusetts Ave", "", "Cambridge", "MA", "02139"),
+    AddressRecord("93", "Highland Ave", "", "Somerville", "MA", "02143"),
+    AddressRecord("455", "Main St", "", "Worcester", "MA", "01608"),
+    AddressRecord("375", "Merrimack St", "", "Lowell", "MA", "01852"),
+    AddressRecord("36", "Court St", "", "Springfield", "MA", "01103"),
+    AddressRecord("1305", "Hancock St", "", "Quincy", "MA", "02169"),
+    AddressRecord("70", "Allen St", "", "Pittsfield", "MA", "01201"),
+    AddressRecord("4", "Summer St", "", "Haverhill", "MA", "01830"),
+    AddressRecord("59", "Court St", "", "Westfield", "MA", "01085"),
+    AddressRecord("191", "Cabot St", "", "Beverly", "MA", "01915"),
+)
+_VERIFIED_ADDRESSES_BY_STATE = {
+    "NH": _NH_ADDRESSES,
+    "MA": _MA_ADDRESSES,
+}
 
 # The catalog is deliberately grouped by vehicle identity so each model has
 # multiple valid VINs available.  Generation walks *across* those groups before
@@ -188,7 +230,7 @@ def _nh_license_number(index: int) -> str:
     return f"{serial % 100:02d}{letters}{10000 + (serial % 90000):05d}"
 
 
-def _enforce_nh_driver_fields(row: dict[str, Any], index: int) -> None:
+def _enforce_personal_auto_state_fields(row: dict[str, Any], index: int) -> None:
     state_key = _column_with_header(
         row,
         "Ph1 DL State",
@@ -197,23 +239,54 @@ def _enforce_nh_driver_fields(row: dict[str, Any], index: int) -> None:
         "Drivers Licence State",
         "Driver Licence State",
     )
-    state = str(row.get(state_key, "")).strip().upper() if state_key else ""
-    if state != "NH":
+    policy_state_key = _column_with_header(row, "Ph1 State", "State")
+    driver_state = str(row.get(state_key, "")).strip().upper() if state_key else ""
+    policy_state = (
+        str(row.get(policy_state_key, "")).strip().upper()
+        if policy_state_key
+        else ""
+    )
+    if "NH" in {driver_state, policy_state}:
+        license_key = _column_with_header(
+            row,
+            "Ph1 DL Number",
+            "Drivers License Number",
+            "Driver License Number",
+            "Drivers Licence Number",
+            "Driver Licence Number",
+        )
+        zip4_key = _column_with_header(row, "Ph1 Zip4", "Zip4", "Zip + 4")
+        if license_key:
+            row[license_key] = _nh_license_number(index)
+        if zip4_key:
+            row[zip4_key] = f"{secrets.randbelow(10000):04d}"
+
+    address_state = policy_state or driver_state
+    address_pool = _VERIFIED_ADDRESSES_BY_STATE.get(address_state)
+    if not address_pool:
         return
 
-    license_key = _column_with_header(
-        row,
-        "Ph1 DL Number",
-        "Drivers License Number",
-        "Driver License Number",
-        "Drivers Licence Number",
-        "Driver Licence Number",
+    address = address_pool[index % len(address_pool)]
+    address_fields = (
+        (
+            _column_with_header(row, "Ph1 House Number", "House Number"),
+            address.house_number,
+        ),
+        (
+            _column_with_header(row, "Ph1 Street Address", "Street Address"),
+            address.street,
+        ),
+        (
+            _column_with_header(row, "Ph1 Apartment", "Apartment"),
+            address.apartment,
+        ),
+        (_column_with_header(row, "Ph1 City", "City"), address.city),
+        (_column_with_header(row, "Ph1 State", "State"), address.state),
+        (_column_with_header(row, "Ph1 Zip", "Zip"), address.zip_code),
     )
-    zip4_key = _column_with_header(row, "Ph1 Zip4", "Zip4", "Zip + 4")
-    if license_key:
-        row[license_key] = _nh_license_number(index)
-    if zip4_key:
-        row[zip4_key] = f"{secrets.randbelow(10000):04d}"
+    for key, value in address_fields:
+        if key:
+            row[key] = value
 
 
 def enforce_personal_auto_vehicle_fields(
@@ -251,7 +324,7 @@ def enforce_personal_auto_vehicle_fields(
                 row[state_key] = state
             if dl_state_key:
                 row[dl_state_key] = state
-        _enforce_nh_driver_fields(row, index)
+        _enforce_personal_auto_state_fields(row, index)
         if explicit_records:
             vehicle = explicit_records[index % len(explicit_records)]
         else:

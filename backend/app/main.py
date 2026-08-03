@@ -416,15 +416,17 @@ async def generate_data(request: dict):
 
             # Universal City/State/ZIP correspondence for the remaining LOBs
             # (GENERIC / RRG / IMS / any uploaded template). SPG already ran the
-            # spread+consistency pass above; PAP carries real Census-verified
-            # addresses. Deterministic: snaps City/ZIP to the row's own state,
+            # spread+consistency pass above; PAP, MPA, and UI-selected Personal
+            # Auto carry real verified addresses. Deterministic: snaps City/ZIP
+            # to the row's own state,
             # never changing the state. Closes the HO-023 / WH-004 address class on
-            # every LOB, not just SPG. Runs after IMS state enforcement so City/ZIP
-            # match the enforced state.
+            # every generic LOB. Runs after IMS state enforcement so City/ZIP match
+            # the enforced state.
             if (
                 rb_config.RULEBOOK_ENABLED
                 and policy_type not in _SPG_LOBS
-                and policy_type != "PAP"
+                and policy_type not in {"PAP", "MPA"}
+                and not personal_auto_selected
                 and sheet_type != "scenario_details"
                 and data
             ):

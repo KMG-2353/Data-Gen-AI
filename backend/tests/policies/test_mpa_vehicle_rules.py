@@ -135,6 +135,129 @@ def test_new_hampshire_personal_auto_rows_receive_nh_license_and_zip4_formats():
     assert all(re.fullmatch(r"\d{4}", str(row["Zip4"])) for row in result)
 
 
+def test_new_hampshire_personal_auto_rows_use_ten_verified_addresses():
+    rows = [
+        {
+            "Drivers License State": "NH",
+            "House Number": "invalid",
+            "Street Address": "invalid",
+            "Apartment": "invalid",
+            "City": "invalid",
+            "State": "NH",
+            "Zip": "invalid",
+            "VIN Number": "",
+            "Model": "",
+            "Model Year": "",
+        }
+        for _ in range(10)
+    ]
+
+    result = get_handler("MPA").post_process(
+        rows,
+        "Sheet1",
+        special_instruction="states: NH.",
+    )
+
+    assert [
+        (
+            row["House Number"],
+            row["Street Address"],
+            row["Apartment"],
+            row["City"],
+            row["State"],
+            row["Zip"],
+        )
+        for row in result
+    ] == [
+        ("107", "N Main St", "", "Concord", "NH", "03301"),
+        ("229", "Main St", "", "Nashua", "NH", "03060"),
+        ("1", "Junkins Ave", "", "Portsmouth", "NH", "03801"),
+        ("288", "Central Ave", "", "Dover", "NH", "03820"),
+        ("3", "Washington St", "", "Keene", "NH", "03431"),
+        ("45", "Beacon St E", "", "Laconia", "NH", "03246"),
+        ("51", "N Park St", "", "Lebanon", "NH", "03766"),
+        ("31", "Wakefield St", "", "Rochester", "NH", "03867"),
+        ("12", "School St", "", "Hanover", "NH", "03755"),
+        ("10", "Front St", "", "Exeter", "NH", "03833"),
+    ]
+
+
+def test_nh_policy_state_alone_triggers_verified_address_fields():
+    row = {
+        "Drivers License State": "",
+        "House Number": "1",
+        "Street Address": "Junkins Ave",
+        "Apartment": "invalid",
+        "City": "Concord",
+        "State": "NH",
+        "Zip": "03301",
+        "VIN Number": "",
+        "Model": "",
+        "Model Year": "",
+    }
+
+    result = get_handler("MPA").post_process([row], "Sheet1", "")[0]
+
+    assert (
+        result["House Number"],
+        result["Street Address"],
+        result["City"],
+        result["State"],
+        result["Zip"],
+    ) == ("107", "N Main St", "Concord", "NH", "03301")
+
+
+def test_massachusetts_personal_auto_rows_use_ten_verified_addresses():
+    rows = [
+        {
+            "Drivers License State": "MA",
+            "Drivers License Number": "keep-ma-license",
+            "House Number": "invalid",
+            "Street Address": "invalid",
+            "Apartment": "invalid",
+            "City": "invalid",
+            "State": "MA",
+            "Zip": "invalid",
+            "Zip4": "keep-zip4",
+            "VIN Number": "",
+            "Model": "",
+            "Model Year": "",
+        }
+        for _ in range(10)
+    ]
+
+    result = get_handler("MPA").post_process(
+        rows,
+        "Sheet1",
+        special_instruction="states: MA.",
+    )
+
+    assert [
+        (
+            row["House Number"],
+            row["Street Address"],
+            row["Apartment"],
+            row["City"],
+            row["State"],
+            row["Zip"],
+        )
+        for row in result
+    ] == [
+        ("795", "Massachusetts Ave", "", "Cambridge", "MA", "02139"),
+        ("93", "Highland Ave", "", "Somerville", "MA", "02143"),
+        ("455", "Main St", "", "Worcester", "MA", "01608"),
+        ("375", "Merrimack St", "", "Lowell", "MA", "01852"),
+        ("36", "Court St", "", "Springfield", "MA", "01103"),
+        ("1305", "Hancock St", "", "Quincy", "MA", "02169"),
+        ("70", "Allen St", "", "Pittsfield", "MA", "01201"),
+        ("4", "Summer St", "", "Haverhill", "MA", "01830"),
+        ("59", "Court St", "", "Westfield", "MA", "01085"),
+        ("191", "Cabot St", "", "Beverly", "MA", "01915"),
+    ]
+    assert all(row["Drivers License Number"] == "keep-ma-license" for row in result)
+    assert all(row["Zip4"] == "keep-zip4" for row in result)
+
+
 def test_special_rule_vin_overrides_generated_vehicle_and_sets_its_decoded_fields():
     rows = [
         {
@@ -300,3 +423,136 @@ def test_personal_auto_ui_selection_enforces_vehicle_identity_for_any_filename(m
         "Make/Model": expected.make_model,
         "Model Year": expected.model_year,
     }
+
+
+def test_personal_auto_ui_selection_preserves_verified_ma_addresses(monkeypatch):
+    session_id = "personal-auto-ma-addresses"
+    headers = [
+        "Drivers License State",
+        "House Number",
+        "Street Address",
+        "Apartment",
+        "City",
+        "State",
+        "Zip",
+        "VIN Number",
+        "Model",
+        "Model Year",
+    ]
+    main.sessions[session_id] = {
+        "headers_by_sheet": {"Any Sheet": headers},
+        "unique_headers_by_sheet": {"Any Sheet": headers},
+        "filename": "customer_upload.xlsx",
+        "policy_type": "GENERIC",
+    }
+
+    def fake_generate_test_data(**kwargs):
+        return [
+            {
+                "Drivers License State": "MA",
+                "House Number": "invalid",
+                "Street Address": "invalid",
+                "Apartment": "invalid",
+                "City": "invalid",
+                "State": "MA",
+                "Zip": "invalid",
+                "VIN Number": "",
+                "Model": "",
+                "Model Year": "",
+            }
+            for _ in range(3)
+        ]
+
+    monkeypatch.setattr(main, "generate_test_data", fake_generate_test_data)
+
+    try:
+        asyncio.run(
+            main.generate_data(
+                {
+                    "session_id": session_id,
+                    "row_count": 3,
+                    "lob_selection": ["Personal Auto Policy"],
+                    "state_selection": ["MA"],
+                }
+            )
+        )
+        rows = main.sessions[session_id]["generated_data_by_sheet"]["Any Sheet"]["data"]
+    finally:
+        main.sessions.pop(session_id, None)
+
+    assert [
+        (row["City"], row["State"], row["Zip"])
+        for row in rows
+    ] == [
+        ("Cambridge", "MA", "02139"),
+        ("Somerville", "MA", "02143"),
+        ("Worcester", "MA", "01608"),
+    ]
+
+
+def test_mpa_pipeline_preserves_verified_city_zip_after_handler(monkeypatch):
+    session_id = "mpa-address-pipeline"
+    headers = [
+        "Drivers License State",
+        "Drivers License Number",
+        "House Number",
+        "Street Address",
+        "Apartment",
+        "City",
+        "State",
+        "Zip",
+        "Zip4",
+        "VIN Number",
+        "Model",
+        "Model Year",
+    ]
+    main.sessions[session_id] = {
+        "headers_by_sheet": {"Sheet1": headers},
+        "unique_headers_by_sheet": {"Sheet1": headers},
+        "filename": "Auto V1.0.xlsx",
+        "policy_type": "MPA",
+    }
+
+    def fake_generate_test_data(**kwargs):
+        return [
+            {
+                "Drivers License State": "NH",
+                "Drivers License Number": "invalid",
+                "House Number": "1",
+                "Street Address": "Junkins Ave",
+                "Apartment": "",
+                "City": "Concord",
+                "State": "NH",
+                "Zip": "03301",
+                "Zip4": "0000",
+                "VIN Number": "",
+                "Model": "",
+                "Model Year": "",
+            }
+            for _ in range(3)
+        ]
+
+    monkeypatch.setattr(main, "generate_test_data", fake_generate_test_data)
+
+    try:
+        asyncio.run(
+            main.generate_data(
+                {
+                    "session_id": session_id,
+                    "row_count": 3,
+                    "state_selection": ["NH"],
+                }
+            )
+        )
+        rows = main.sessions[session_id]["generated_data_by_sheet"]["Sheet1"]["data"]
+    finally:
+        main.sessions.pop(session_id, None)
+
+    assert [
+        (row["City"], row["State"], row["Zip"])
+        for row in rows
+    ] == [
+        ("Concord", "NH", "03301"),
+        ("Nashua", "NH", "03060"),
+        ("Portsmouth", "NH", "03801"),
+    ]
