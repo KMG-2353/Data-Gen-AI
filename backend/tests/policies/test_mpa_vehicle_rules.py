@@ -1,4 +1,5 @@
 import asyncio
+import re
 
 import app.policies.mpa as mpa
 from app import main
@@ -108,6 +109,30 @@ def test_selected_state_rows_receive_clean_vin_and_matching_vehicle_details():
         (row["VIN"], row["Make Model"], row["Model Year"])
         for row in result
     }.issubset(decoded_triplets)
+
+
+def test_new_hampshire_personal_auto_rows_receive_nh_license_and_zip4_formats():
+    rows = [
+        {
+            "Drivers License State": "NH",
+            "Drivers License Number": "invalid",
+            "State": "NH",
+            "Zip4": "invalid",
+            "VIN Number": "",
+            "Model": "",
+            "Model Year": "",
+        }
+        for _ in range(6)
+    ]
+
+    result = get_handler("MPA").post_process(
+        rows,
+        "Sheet1",
+        special_instruction="states: NH.",
+    )
+
+    assert all(re.fullmatch(r"\d{2}[A-Z]{3}\d{5}", row["Drivers License Number"]) for row in result)
+    assert all(re.fullmatch(r"\d{4}", str(row["Zip4"])) for row in result)
 
 
 def test_special_rule_vin_overrides_generated_vehicle_and_sets_its_decoded_fields():

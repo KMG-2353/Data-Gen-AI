@@ -8,6 +8,7 @@ An explicit VIN in the special instructions takes precedence.
 from __future__ import annotations
 
 import re
+import secrets
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import quote
@@ -176,6 +177,45 @@ def _generated_vehicle(index: int) -> VehicleRecord:
     return group[(index // group_count) % len(group)]
 
 
+def _nh_license_number(index: int) -> str:
+    """Return a synthetic New Hampshire license number in the rater format."""
+    serial = index + 1
+    letters = ""
+    value = serial - 1
+    for _ in range(3):
+        letters = chr(ord("A") + (value % 26)) + letters
+        value //= 26
+    return f"{serial % 100:02d}{letters}{10000 + (serial % 90000):05d}"
+
+
+def _enforce_nh_driver_fields(row: dict[str, Any], index: int) -> None:
+    state_key = _column_with_header(
+        row,
+        "Ph1 DL State",
+        "Drivers License State",
+        "Driver License State",
+        "Drivers Licence State",
+        "Driver Licence State",
+    )
+    state = str(row.get(state_key, "")).strip().upper() if state_key else ""
+    if state != "NH":
+        return
+
+    license_key = _column_with_header(
+        row,
+        "Ph1 DL Number",
+        "Drivers License Number",
+        "Driver License Number",
+        "Drivers Licence Number",
+        "Driver Licence Number",
+    )
+    zip4_key = _column_with_header(row, "Ph1 Zip4", "Zip4", "Zip + 4")
+    if license_key:
+        row[license_key] = _nh_license_number(index)
+    if zip4_key:
+        row[zip4_key] = f"{secrets.randbelow(10000):04d}"
+
+
 def enforce_personal_auto_vehicle_fields(
     rows: list[dict[str, Any]],
     special_instruction: str,
@@ -211,6 +251,7 @@ def enforce_personal_auto_vehicle_fields(
                 row[state_key] = state
             if dl_state_key:
                 row[dl_state_key] = state
+        _enforce_nh_driver_fields(row, index)
         if explicit_records:
             vehicle = explicit_records[index % len(explicit_records)]
         else:
