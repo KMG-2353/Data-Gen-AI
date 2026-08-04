@@ -366,17 +366,26 @@ def spread_address_states(
     return rows
 
 
-def enforce_address_consistency(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def enforce_address_consistency(
+    rows: list[dict[str, Any]],
+    *,
+    state_selection: Sequence[str] | None = None,
+) -> list[dict[str, Any]]:
     """Snap each address block's City/ZIP to correspond to its **own State**,
     without changing the state.
 
     This is the consistency half of :func:`spread_address_states` with the state
     *spread* removed: the state the row already carries is authoritative, and only
     City/ZIP are repaired to belong to it (from :data:`~app.rulebook.geo.STATE_GEO`).
-    It closes the City/State/ZIP correspondence class (HO-023 / WH-004 and kin) for
-    the LOBs that do **not** run the SPG state-spread pass — GENERIC and any uploaded
-    template — so a valid-but-mismatched ZIP can never survive on any LOB. PAP is
-    excluded by the caller (it carries real Census-verified addresses).
+    When ``state_selection`` is supplied by the frontend, it is authoritative for
+    physical-address blocks: State is selected from that pool and City/ZIP are
+    produced from the same state. This makes the UI filter reliable even when the
+    model omitted address values or an external address lookup was unavailable.
+    Binding/Rating states are deliberately not changed.
+
+    It closes the City/State/ZIP correspondence class (HO-023 / WH-004 and kin)
+    for every generated template, including PAP when its verified-address service
+    cannot supply a complete address.
 
     Idempotent: a cell that already forms a valid geo triple for its state is left
     untouched, so re-running on already-consistent SPG output is a no-op, and the
@@ -384,6 +393,12 @@ def enforce_address_consistency(rows: list[dict[str, Any]]) -> list[dict[str, An
     """
     if not rows:
         return rows
+    selected_pool = tuple(
+        str(state).strip().upper()
+        for state in (state_selection or ())
+        if geo_for_state(str(state).strip().upper())
+    )
+
     for cols in _address_blocks(rows[0].keys()).values():
         state_col = cols.get("state")
         city_col = cols.get("city")
@@ -393,6 +408,9 @@ def enforce_address_consistency(rows: list[dict[str, Any]]) -> list[dict[str, An
         seed = column_seed(state_col)
         for i, row in enumerate(rows):
             state = str(row.get(state_col) or "").strip().upper()
+            if selected_pool:
+                state = spread_pick(i, selected_pool, seed=seed)
+                row[state_col] = state
             if not state:
                 continue  # blank state -> nothing to correspond to (preserve blank)
             geo = geo_for_state(state)

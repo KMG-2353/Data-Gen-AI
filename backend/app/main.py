@@ -19,6 +19,7 @@ from app.rulebook import config as rb_config
 from app.rulebook.profiles import select_profile
 from app.rulebook.scenario import parse_scenarios
 from app.rulebook.variety import enforce_address_consistency, enforce_variety_fields
+from app.rulebook.primitives import US_STATES_DC
 
 # SPG rater family that shares the universal dropdown-variety contract
 # (phone/fax format + address-state spread). RRG/IMS/PAP manage their own
@@ -72,6 +73,26 @@ app.add_middleware(
 
 # Store uploaded file data temporarily
 sessions = {}
+
+
+def _explicit_instruction_states(text: str) -> list[str]:
+    """Return the last explicitly requested state list in free-form instructions.
+
+    UI selections are the default, but an instruction such as ``states: CA`` or
+    ``only TX, FL`` must override them for every LOB.
+    """
+    patterns = (
+        r"\b(?:state|states)\b\s*(?:is|are|=|:|should\s+be|must\s+be|to\s+be)?\s*"
+        r"([A-Z]{2}(?:\s*(?:,|/|and)\s*[A-Z]{2})*)",
+        r"\b(?:only|for)\s+([A-Z]{2}(?:\s*(?:,|/|and)\s*[A-Z]{2})*)",
+    )
+    matches: list[str] = []
+    for pattern in patterns:
+        matches.extend(re.findall(pattern, text or "", flags=re.IGNORECASE))
+    if not matches:
+        return []
+    requested = re.findall(r"\b[A-Z]{2}\b", matches[-1].upper())
+    return [state for state in requested if state in US_STATES_DC]
 
 # @app.get("/api/hello")
 # def read_hello():
@@ -212,15 +233,20 @@ async def generate_data(request: dict):
         lob_hint = "SELECTED LOBs (Policy sheet): " + ", ".join(lob_lines) + "."
         augmented_special = f"{lob_hint}\n{augmented_special}".strip()
 
-    # State selection hint — format matches the parse_special_instructions regex:
-    # (?:only|for|states?)[:\s]+([A-Z]{2}...)  so pi.allowed_states gets populated
-    # and the STRUCTURED CONSTRAINTS block outputs "STATES: Only generate data for: ..."
-    if state_selection:
-        states_str = ", ".join(state_selection)
-        si_lower = augmented_special.lower()
-        if not any(s.lower() in si_lower for s in state_selection):
-            state_hint = f"states: {states_str}."
-            augmented_special = f"{augmented_special}\n{state_hint}".strip() if augmented_special else state_hint
+    # The UI state selector is the default for every LOB. A state explicitly
+    # named in Special Instructions wins, so users can deliberately override a
+    # selected default for one generation run.
+    frontend_states = [
+        str(state).strip().upper()
+        for state in state_selection
+        if str(state).strip().upper() in US_STATES_DC
+    ]
+    instruction_states = _explicit_instruction_states(special_instructions)
+    effective_states = instruction_states or frontend_states
+    if effective_states:
+        # Canonicalize the final choice into a form every existing handler parses.
+        state_hint = f"states: {', '.join(effective_states)}."
+        augmented_special = f"{augmented_special}\n{state_hint}".strip() if augmented_special else state_hint
 
     # PAP: inject user-selected driver/vehicle combination hint.
     # This tells the LLM exactly which combo to use in Test Case Details.
@@ -255,7 +281,7 @@ async def generate_data(request: dict):
         # The post-processor will overwrite all address fields from this map —
         # the main LLM calls play no role in address generation.
         _pap_verified_addresses: dict[str, dict] = {}
-        if policy_type == "PAP" and state_selection:
+        if policy_type == "PAP" and effective_states:
             try:
                 _provider = os.getenv("MODEL_PROVIDER", "openai").lower()
                 _model = os.getenv(
@@ -263,7 +289,7 @@ async def generate_data(request: dict):
                     "gpt-4o",
                 )
                 _pap_verified_addresses = _generate_verified_addresses(
-                    state_selection,
+                    effective_states,
                     n_groups=row_count,
                     client=_configure_openai(),
                     model=_model,
@@ -369,8 +395,8 @@ async def generate_data(request: dict):
                 # CPGL restricts every risk/address state to the eligible footprint
                 # (VA/MD/DC/PA/NC/WV/DE) — locations outside it are ineligible — so
                 # when the UI supplies no state filter, the footprint IS the pool.
-                _variety_states = state_selection
-                if policy_type == "CPGL" and not state_selection:
+                _variety_states = effective_states
+                if policy_type == "CPGL" and not effective_states:
                     _variety_states = list(_CPGL_STATES)
                 data = enforce_variety_fields(data, state_selection=_variety_states)
 
@@ -396,14 +422,14 @@ async def generate_data(request: dict):
 
             # IMS: deterministically enforce state selection across all sheets.
             # This is a hard post-processing step — LLM prompt alone is unreliable.
-            if policy_type == "IMS" and state_selection and data:
-                data = _ims_enforce_state_selection(data, sheet_name, state_selection)
-                print(f"State selection enforced on '{sheet_name}': {state_selection}")
+            if policy_type == "IMS" and effective_states and data:
+                data = _ims_enforce_state_selection(data, sheet_name, effective_states)
+                print(f"State selection enforced on '{sheet_name}': {effective_states}")
 
             # PAP: deterministically enforce state selection + verified addresses.
-            if policy_type == "PAP" and state_selection and data:
+            if policy_type == "PAP" and effective_states and data:
                 data = _pap_enforce_state_selection(
-                    data, sheet_name, state_selection,
+                    data, sheet_name, effective_states,
                     policy_rows=policy_data,
                     pre_generated_addresses=_pap_verified_addresses,
                 )
@@ -414,23 +440,22 @@ async def generate_data(request: dict):
                 data = _pap_enforce_field_rules(data)
                 print(f"PAP field rules enforced on '{sheet_name}'")
 
-            # Universal City/State/ZIP correspondence for the remaining LOBs
-            # (GENERIC / RRG / IMS / any uploaded template). SPG already ran the
-            # spread+consistency pass above; PAP, MPA, and UI-selected Personal
-            # Auto carry real verified addresses. Deterministic: snaps City/ZIP
-            # to the row's own state,
-            # never changing the state. Closes the HO-023 / WH-004 address class on
-            # every generic LOB. Runs after IMS state enforcement so City/ZIP match
-            # the enforced state.
+            # Universal City/State/ZIP correspondence. The frontend state filter
+            # is also a deterministic fallback for a completely blank address
+            # block, so an LLM or PAP address-service failure cannot leave a
+            # selected state without its matching City/ZIP. MPA and UI-selected
+            # Personal Auto already have a separate verified-address pipeline.
             if (
                 rb_config.RULEBOOK_ENABLED
-                and policy_type not in _SPG_LOBS
-                and policy_type not in {"PAP", "MPA"}
+                and policy_type != "MPA"
                 and not personal_auto_selected
                 and sheet_type != "scenario_details"
                 and data
             ):
-                data = enforce_address_consistency(data)
+                data = enforce_address_consistency(
+                    data,
+                    state_selection=effective_states,
+                )
 
             generated_data_by_sheet[sheet_name] = {
                 "original_headers": original_headers,

@@ -218,6 +218,26 @@ def test_consistency_preserves_blank_state_block():
     assert rows[0]["Mailing City"] == "keep" and rows[0]["Mailing ZIP"] == "keepz"
 
 
+def test_consistency_uses_frontend_state_for_blank_address_block():
+    # PAP's address service (or the LLM) can omit every address component. The
+    # state selected in the UI must still yield a complete, geographically valid
+    # address instead of blank City/ZIP cells.
+    rows = [{"State": "", "City": "", "ZIP": ""}]
+    enforce_address_consistency(rows, state_selection=["MA"])
+    row = rows[0]
+    assert row["State"] == "MA"
+    assert (row["City"], row["ZIP"]) in _CITYZIP_TO_STATE
+    assert _CITYZIP_TO_STATE[(row["City"], row["ZIP"])] == "MA"
+
+
+def test_consistency_frontend_state_replaces_generated_address_state():
+    rows = [{"State": "CA", "City": "Los Angeles", "ZIP": "90012"}]
+    enforce_address_consistency(rows, state_selection=["MA"])
+    row = rows[0]
+    assert row["State"] == "MA"
+    assert _CITYZIP_TO_STATE[(row["City"], row["ZIP"])] == "MA"
+
+
 def test_consistency_covers_generic_multi_block():
     # A generic uploaded template with two independent address blocks, both wrong.
     rows = [{
