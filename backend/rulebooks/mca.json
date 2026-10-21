@@ -1,0 +1,1642 @@
+{
+  "lob": "MCA",
+  "version": "4",
+  "template": {
+    "filename_prefixes": [
+      "MCA-input 1.0"
+    ],
+    "sheets": {
+      "Summary": [
+        "Test Case No",
+        "Transactions",
+        "Execute Transaction",
+        "Hold Transaction",
+        "1.0 Referrence Quote",
+        "2.0 Referrence Quote",
+        "1.0 Policy Number",
+        "2.0 Policy Number",
+        "Test Case Details",
+        "1.0 Premium",
+        "2.0 Premium",
+        "Status",
+        "1.0 Screenshot Link",
+        "2.0 Screenshot Link",
+        "Comments"
+      ],
+      "Policy": [
+        "Test Case No",
+        "Transaction Type",
+        "Policy Change",
+        "Retro active",
+        "Retro Option",
+        "Test Case Details",
+        "Effective Date(mmddyyyy)",
+        "Endorsement Date(mmddyyyy)",
+        "Agent",
+        "Insured Name",
+        "Insured Name Two",
+        "Street",
+        "City",
+        "State",
+        "Zip code",
+        "Business Type",
+        "License # / FEIN",
+        "Phone Type",
+        "Phone Number",
+        "Payment Plan",
+        "Monthly Due Day",
+        "Business Description",
+        "Insured Contact Name",
+        "Email",
+        "Auto Plus Endorsement",
+        "Account Credit",
+        "Related Policy",
+        "Related policy #",
+        "Non-Owned Vehicle Coverage?",
+        "Hired Vehicle Coverage?",
+        "Drive Other Car Coverage?",
+        "Fleet Vehicles?",
+        "NONOWN-PRTNR",
+        "Endorsement Comments",
+        "Cancel Reason",
+        "Cancel Date(mmddyyyy)",
+        "Cancel Comments",
+        "Reinstate Date(mmddyyyy)",
+        "Retro Endorsement Date(mmddyyyy)",
+        "Days of Notice",
+        "Cancel Reason(Notice)"
+      ],
+      "Driver": [
+        "Test Case #",
+        "Transaction Type",
+        "Transaction",
+        "Full Name",
+        "Driver First Name",
+        "Driver Middle Name",
+        "Driver Last Name",
+        "Date of Birth (mmddyyyy)",
+        "Age",
+        "Gender",
+        "License Number",
+        "License State",
+        "Named Insured",
+        "License Status"
+      ],
+      "Vehicle": [
+        "Test Case",
+        "Transaction Type",
+        "Transaction",
+        "VIN",
+        "Plate #",
+        "Plate Type",
+        "Year",
+        "Make/Model",
+        "Style",
+        "Type",
+        "Trailer USE",
+        "Truck Use",
+        "Size",
+        "Radius",
+        "Secondary Class",
+        "Reg Status",
+        "Cost Now",
+        "Street Address",
+        "Town or State",
+        "Zip",
+        "Anti-Theft",
+        "Bodily Injury",
+        "Optional Bl",
+        "Properti Damage",
+        "Uninsured",
+        "Underinsured",
+        "PIP Limit",
+        "Medical",
+        "Collision",
+        "Waiver",
+        "LCL",
+        "Comprehensive",
+        "Full Glass",
+        "Rental",
+        "Towing",
+        "Auto Plus",
+        "Auto Loan/Lease",
+        "Loss Payee Type",
+        "Loss Payee Name",
+        "Address",
+        "City",
+        "State",
+        "Zip",
+        "Delete  Loss Payee"
+      ],
+      "Drive Other Car": [
+        "Test Case #",
+        "Transaction Type",
+        "Transaction",
+        "Bodily Injury",
+        "Optional Bl",
+        "Property Damage",
+        "Medical",
+        "Uninsured",
+        "Collision",
+        "Comprehensive",
+        "# of Individuals",
+        "Listed Drivers"
+      ],
+      "Hired Vehicle Coverage": [
+        "Test Case #",
+        "Transaction Type",
+        "Transaction",
+        "Bodily Injury",
+        "Optional Bl",
+        "Property Damage",
+        "Excess Hired (If Any)",
+        "Auto Loan/Lease",
+        "Loss Payee Type",
+        "Loss Payee Name",
+        "Address",
+        "City",
+        "State",
+        "Zip",
+        "Delete  Loss Payee"
+      ],
+      "Non Owned Vehicle": [
+        "Test Case #",
+        "Transaction Type",
+        "Transaction",
+        "Bodily Injury",
+        "Optional Bl",
+        "Property Damage",
+        "# of Employees (If Any)",
+        "# of Partners (If Any)",
+        "Employees as Addl Insureds?",
+        "Auto Loan/Lease",
+        "Loss Payee Type",
+        "Loss Payee Name",
+        "Address",
+        "City",
+        "State",
+        "Zip",
+        "Delete  Loss Payee"
+      ],
+      "NONOWN-PRTNR": [
+        "Test Case #",
+        "Transaction Type",
+        "Transaction",
+        "Bodily Injury",
+        "Optional Bl",
+        "Property Damage",
+        "# of Employees (If Any)",
+        "# of Partners (If Any)",
+        "Employees as Addl Insureds?",
+        "Auto Loan/Lease",
+        "Loss Payee Type",
+        "Loss Payee Name",
+        "Address",
+        "City",
+        "State",
+        "Zip",
+        "Delete  Loss Payee"
+      ],
+      " Underwriter Questionaire": [
+        "Test Case No",
+        "Transaction Type",
+        "Does Insured have valid FEIN/FID#?",
+        "Are there any ICC or PUC filings required?",
+        "Do operations involve transportation of hazardous materials?",
+        "Is any snowplowing/snow removal done for a fee?",
+        "Town, State, Municipalities, Big box stores",
+        "Residential ",
+        "Other",
+        "Any exposure to flammables, explosives, or chemicals?",
+        "Any policy or coverage declined, cancelled, or non-renewed during the prior 3 years?",
+        "Explain",
+        "Does the insured provide delivery service?",
+        "Explain",
+        "Are any deliveries subject to time constraints?",
+        "Explain",
+        "Do employees use their personal autos to perform any delivery services?",
+        "Explain",
+        "Are any vehicles used by family members, NOT employed in the business?",
+        "Prior Coverage",
+        "Carrier",
+        "Policy Number",
+        "Expiration Date",
+        "Expiring Premium",
+        "Agent Remarks 1",
+        "Agent Remarks 2",
+        "Agent Remarks 3"
+      ],
+      "Company Information": [
+        "Test Case #",
+        "Transaction Type",
+        "Transaction",
+        "CAR ID Code",
+        "Send IPM",
+        "Send MRB",
+        "Declaration Print Option",
+        "Non-Renewal Flag",
+        "Non-Renew Reason",
+        "Print Non-Renewal Notice"
+      ],
+      "Hired Vehicle": [
+        "Test Case #",
+        "Transaction Type",
+        "Transaction",
+        "Bodily Injury",
+        "Optional Bl",
+        "Property Damage",
+        "Excess Hired (If Any)",
+        "Auto Loan/Lease",
+        "Loss Payee Type",
+        "Loss Payee Name",
+        "Address",
+        "City",
+        "State",
+        "Zip",
+        "Delete  Loss Payee"
+      ],
+      "Non-Owned Vehicle": [
+        "Test Case #",
+        "Transaction Type",
+        "Transaction",
+        "Bodily Injury",
+        "Optional Bl",
+        "Property Damage",
+        "# of Employees (If Any)",
+        "# of Partners (If Any)",
+        "Employees as Addl Insureds?",
+        "Auto Loan/Lease",
+        "Loss Payee Type",
+        "Loss Payee Name",
+        "Address",
+        "City",
+        "State",
+        "Zip",
+        "Delete  Loss Payee"
+      ],
+      "Application": [
+        "Test Case No",
+        "HAD YOUR LICENSE REVOKED OR SUSPENDED?",
+        "HAS YOUR AUTOMOBILE INSURANCE POLICY BEEN CANCELED OR NON-RENEWED FOR ANY REASON IN THE LAST THREE YEARS?",
+        "GENERAL INFORMATION REMARKS",
+        "DRIVER INFORMATION REMARKS"
+      ]
+    }
+  },
+  "fields": [
+    {
+      "id": "summary.test_case_no",
+      "sheet": "Summary",
+      "header": "Test Case No"
+    },
+    {
+      "id": "summary.transactions",
+      "sheet": "Summary",
+      "header": "Transactions"
+    },
+    {
+      "id": "summary.execute_transaction",
+      "sheet": "Summary",
+      "header": "Execute Transaction"
+    },
+    {
+      "id": "summary.hold_transaction",
+      "sheet": "Summary",
+      "header": "Hold Transaction"
+    },
+    {
+      "id": "summary.1_0_referrence_quote",
+      "sheet": "Summary",
+      "header": "1.0 Referrence Quote"
+    },
+    {
+      "id": "summary.2_0_referrence_quote",
+      "sheet": "Summary",
+      "header": "2.0 Referrence Quote"
+    },
+    {
+      "id": "summary.1_0_policy_number",
+      "sheet": "Summary",
+      "header": "1.0 Policy Number"
+    },
+    {
+      "id": "summary.2_0_policy_number",
+      "sheet": "Summary",
+      "header": "2.0 Policy Number"
+    },
+    {
+      "id": "summary.test_case_details",
+      "sheet": "Summary",
+      "header": "Test Case Details"
+    },
+    {
+      "id": "summary.1_0_premium",
+      "sheet": "Summary",
+      "header": "1.0 Premium"
+    },
+    {
+      "id": "summary.2_0_premium",
+      "sheet": "Summary",
+      "header": "2.0 Premium"
+    },
+    {
+      "id": "summary.status",
+      "sheet": "Summary",
+      "header": "Status"
+    },
+    {
+      "id": "summary.1_0_screenshot_link",
+      "sheet": "Summary",
+      "header": "1.0 Screenshot Link"
+    },
+    {
+      "id": "summary.2_0_screenshot_link",
+      "sheet": "Summary",
+      "header": "2.0 Screenshot Link"
+    },
+    {
+      "id": "summary.comments",
+      "sheet": "Summary",
+      "header": "Comments"
+    },
+    {
+      "id": "policy.test_case_no",
+      "sheet": "Policy",
+      "header": "Test Case No"
+    },
+    {
+      "id": "policy.transaction_type",
+      "sheet": "Policy",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "policy.policy_change",
+      "sheet": "Policy",
+      "header": "Policy Change"
+    },
+    {
+      "id": "policy.retro_active",
+      "sheet": "Policy",
+      "header": "Retro active"
+    },
+    {
+      "id": "policy.retro_option",
+      "sheet": "Policy",
+      "header": "Retro Option"
+    },
+    {
+      "id": "policy.test_case_details",
+      "sheet": "Policy",
+      "header": "Test Case Details"
+    },
+    {
+      "id": "policy.effective_date_mmddyyyy",
+      "sheet": "Policy",
+      "header": "Effective Date(mmddyyyy)"
+    },
+    {
+      "id": "policy.endorsement_date_mmddyyyy",
+      "sheet": "Policy",
+      "header": "Endorsement Date(mmddyyyy)"
+    },
+    {
+      "id": "policy.agent",
+      "sheet": "Policy",
+      "header": "Agent"
+    },
+    {
+      "id": "policy.insured_name",
+      "sheet": "Policy",
+      "header": "Insured Name"
+    },
+    {
+      "id": "policy.insured_name_two",
+      "sheet": "Policy",
+      "header": "Insured Name Two"
+    },
+    {
+      "id": "policy.street",
+      "sheet": "Policy",
+      "header": "Street"
+    },
+    {
+      "id": "policy.city",
+      "sheet": "Policy",
+      "header": "City",
+      "allowed_values": [
+        "Cambridge",
+        "Worcester",
+        "Springfield",
+        "Lowell"
+      ]
+    },
+    {
+      "id": "policy.state",
+      "sheet": "Policy",
+      "header": "State",
+      "allowed_values": [
+        "MA"
+      ]
+    },
+    {
+      "id": "policy.zip_code",
+      "sheet": "Policy",
+      "header": "Zip code",
+      "pattern": "[0-9]{5}"
+    },
+    {
+      "id": "policy.business_type",
+      "sheet": "Policy",
+      "header": "Business Type"
+    },
+    {
+      "id": "policy.license_fein",
+      "sheet": "Policy",
+      "header": "License # / FEIN"
+    },
+    {
+      "id": "policy.phone_type",
+      "sheet": "Policy",
+      "header": "Phone Type"
+    },
+    {
+      "id": "policy.phone_number",
+      "sheet": "Policy",
+      "header": "Phone Number"
+    },
+    {
+      "id": "policy.payment_plan",
+      "sheet": "Policy",
+      "header": "Payment Plan"
+    },
+    {
+      "id": "policy.monthly_due_day",
+      "sheet": "Policy",
+      "header": "Monthly Due Day"
+    },
+    {
+      "id": "policy.business_description",
+      "sheet": "Policy",
+      "header": "Business Description"
+    },
+    {
+      "id": "policy.insured_contact_name",
+      "sheet": "Policy",
+      "header": "Insured Contact Name"
+    },
+    {
+      "id": "policy.email",
+      "sheet": "Policy",
+      "header": "Email"
+    },
+    {
+      "id": "policy.auto_plus_endorsement",
+      "sheet": "Policy",
+      "header": "Auto Plus Endorsement"
+    },
+    {
+      "id": "policy.account_credit",
+      "sheet": "Policy",
+      "header": "Account Credit"
+    },
+    {
+      "id": "policy.related_policy",
+      "sheet": "Policy",
+      "header": "Related Policy"
+    },
+    {
+      "id": "policy.related_policy_2",
+      "sheet": "Policy",
+      "header": "Related policy #"
+    },
+    {
+      "id": "policy.non_owned_vehicle_coverage",
+      "sheet": "Policy",
+      "header": "Non-Owned Vehicle Coverage?"
+    },
+    {
+      "id": "policy.hired_vehicle_coverage",
+      "sheet": "Policy",
+      "header": "Hired Vehicle Coverage?"
+    },
+    {
+      "id": "policy.drive_other_car_coverage",
+      "sheet": "Policy",
+      "header": "Drive Other Car Coverage?"
+    },
+    {
+      "id": "policy.fleet_vehicles",
+      "sheet": "Policy",
+      "header": "Fleet Vehicles?"
+    },
+    {
+      "id": "policy.nonown_prtnr",
+      "sheet": "Policy",
+      "header": "NONOWN-PRTNR"
+    },
+    {
+      "id": "policy.endorsement_comments",
+      "sheet": "Policy",
+      "header": "Endorsement Comments"
+    },
+    {
+      "id": "policy.cancel_reason",
+      "sheet": "Policy",
+      "header": "Cancel Reason"
+    },
+    {
+      "id": "policy.cancel_date_mmddyyyy",
+      "sheet": "Policy",
+      "header": "Cancel Date(mmddyyyy)"
+    },
+    {
+      "id": "policy.cancel_comments",
+      "sheet": "Policy",
+      "header": "Cancel Comments"
+    },
+    {
+      "id": "policy.reinstate_date_mmddyyyy",
+      "sheet": "Policy",
+      "header": "Reinstate Date(mmddyyyy)"
+    },
+    {
+      "id": "policy.retro_endorsement_date_mmddyyyy",
+      "sheet": "Policy",
+      "header": "Retro Endorsement Date(mmddyyyy)"
+    },
+    {
+      "id": "policy.days_of_notice",
+      "sheet": "Policy",
+      "header": "Days of Notice"
+    },
+    {
+      "id": "policy.cancel_reason_notice",
+      "sheet": "Policy",
+      "header": "Cancel Reason(Notice)"
+    },
+    {
+      "id": "driver.test_case",
+      "sheet": "Driver",
+      "header": "Test Case #"
+    },
+    {
+      "id": "driver.transaction_type",
+      "sheet": "Driver",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "driver.transaction",
+      "sheet": "Driver",
+      "header": "Transaction"
+    },
+    {
+      "id": "driver.full_name",
+      "sheet": "Driver",
+      "header": "Full Name"
+    },
+    {
+      "id": "driver.driver_first_name",
+      "sheet": "Driver",
+      "header": "Driver First Name"
+    },
+    {
+      "id": "driver.driver_middle_name",
+      "sheet": "Driver",
+      "header": "Driver Middle Name"
+    },
+    {
+      "id": "driver.driver_last_name",
+      "sheet": "Driver",
+      "header": "Driver Last Name"
+    },
+    {
+      "id": "driver.date_of_birth_mmddyyyy",
+      "sheet": "Driver",
+      "header": "Date of Birth (mmddyyyy)"
+    },
+    {
+      "id": "driver.age",
+      "sheet": "Driver",
+      "header": "Age"
+    },
+    {
+      "id": "driver.gender",
+      "sheet": "Driver",
+      "header": "Gender"
+    },
+    {
+      "id": "driver.license_number",
+      "sheet": "Driver",
+      "header": "License Number"
+    },
+    {
+      "id": "driver.license_state",
+      "sheet": "Driver",
+      "header": "License State"
+    },
+    {
+      "id": "driver.named_insured",
+      "sheet": "Driver",
+      "header": "Named Insured"
+    },
+    {
+      "id": "driver.license_status",
+      "sheet": "Driver",
+      "header": "License Status"
+    },
+    {
+      "id": "vehicle.test_case",
+      "sheet": "Vehicle",
+      "header": "Test Case"
+    },
+    {
+      "id": "vehicle.transaction_type",
+      "sheet": "Vehicle",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "vehicle.transaction",
+      "sheet": "Vehicle",
+      "header": "Transaction"
+    },
+    {
+      "id": "vehicle.vin",
+      "sheet": "Vehicle",
+      "header": "VIN"
+    },
+    {
+      "id": "vehicle.plate",
+      "sheet": "Vehicle",
+      "header": "Plate #"
+    },
+    {
+      "id": "vehicle.plate_type",
+      "sheet": "Vehicle",
+      "header": "Plate Type"
+    },
+    {
+      "id": "vehicle.year",
+      "sheet": "Vehicle",
+      "header": "Year"
+    },
+    {
+      "id": "vehicle.make_model",
+      "sheet": "Vehicle",
+      "header": "Make/Model"
+    },
+    {
+      "id": "vehicle.style",
+      "sheet": "Vehicle",
+      "header": "Style"
+    },
+    {
+      "id": "vehicle.type",
+      "sheet": "Vehicle",
+      "header": "Type"
+    },
+    {
+      "id": "vehicle.trailer_use",
+      "sheet": "Vehicle",
+      "header": "Trailer USE"
+    },
+    {
+      "id": "vehicle.truck_use",
+      "sheet": "Vehicle",
+      "header": "Truck Use"
+    },
+    {
+      "id": "vehicle.size",
+      "sheet": "Vehicle",
+      "header": "Size"
+    },
+    {
+      "id": "vehicle.radius",
+      "sheet": "Vehicle",
+      "header": "Radius"
+    },
+    {
+      "id": "vehicle.secondary_class",
+      "sheet": "Vehicle",
+      "header": "Secondary Class"
+    },
+    {
+      "id": "vehicle.reg_status",
+      "sheet": "Vehicle",
+      "header": "Reg Status"
+    },
+    {
+      "id": "vehicle.cost_now",
+      "sheet": "Vehicle",
+      "header": "Cost Now"
+    },
+    {
+      "id": "vehicle.street_address",
+      "sheet": "Vehicle",
+      "header": "Street Address"
+    },
+    {
+      "id": "vehicle.town_or_state",
+      "sheet": "Vehicle",
+      "header": "Town or State"
+    },
+    {
+      "id": "vehicle.zip",
+      "sheet": "Vehicle",
+      "header": "Zip (Col 20)"
+    },
+    {
+      "id": "vehicle.anti_theft",
+      "sheet": "Vehicle",
+      "header": "Anti-Theft"
+    },
+    {
+      "id": "vehicle.bodily_injury",
+      "sheet": "Vehicle",
+      "header": "Bodily Injury"
+    },
+    {
+      "id": "vehicle.optional_bl",
+      "sheet": "Vehicle",
+      "header": "Optional Bl"
+    },
+    {
+      "id": "vehicle.properti_damage",
+      "sheet": "Vehicle",
+      "header": "Properti Damage"
+    },
+    {
+      "id": "vehicle.uninsured",
+      "sheet": "Vehicle",
+      "header": "Uninsured"
+    },
+    {
+      "id": "vehicle.underinsured",
+      "sheet": "Vehicle",
+      "header": "Underinsured"
+    },
+    {
+      "id": "vehicle.pip_limit",
+      "sheet": "Vehicle",
+      "header": "PIP Limit"
+    },
+    {
+      "id": "vehicle.medical",
+      "sheet": "Vehicle",
+      "header": "Medical"
+    },
+    {
+      "id": "vehicle.collision",
+      "sheet": "Vehicle",
+      "header": "Collision"
+    },
+    {
+      "id": "vehicle.waiver",
+      "sheet": "Vehicle",
+      "header": "Waiver"
+    },
+    {
+      "id": "vehicle.lcl",
+      "sheet": "Vehicle",
+      "header": "LCL"
+    },
+    {
+      "id": "vehicle.comprehensive",
+      "sheet": "Vehicle",
+      "header": "Comprehensive"
+    },
+    {
+      "id": "vehicle.full_glass",
+      "sheet": "Vehicle",
+      "header": "Full Glass"
+    },
+    {
+      "id": "vehicle.rental",
+      "sheet": "Vehicle",
+      "header": "Rental"
+    },
+    {
+      "id": "vehicle.towing",
+      "sheet": "Vehicle",
+      "header": "Towing"
+    },
+    {
+      "id": "vehicle.auto_plus",
+      "sheet": "Vehicle",
+      "header": "Auto Plus"
+    },
+    {
+      "id": "vehicle.auto_loan_lease",
+      "sheet": "Vehicle",
+      "header": "Auto Loan/Lease"
+    },
+    {
+      "id": "vehicle.loss_payee_type",
+      "sheet": "Vehicle",
+      "header": "Loss Payee Type"
+    },
+    {
+      "id": "vehicle.loss_payee_name",
+      "sheet": "Vehicle",
+      "header": "Loss Payee Name"
+    },
+    {
+      "id": "vehicle.address",
+      "sheet": "Vehicle",
+      "header": "Address"
+    },
+    {
+      "id": "vehicle.city",
+      "sheet": "Vehicle",
+      "header": "City"
+    },
+    {
+      "id": "vehicle.state",
+      "sheet": "Vehicle",
+      "header": "State"
+    },
+    {
+      "id": "vehicle.zip_2",
+      "sheet": "Vehicle",
+      "header": "Zip (Col 43)"
+    },
+    {
+      "id": "vehicle.delete_loss_payee",
+      "sheet": "Vehicle",
+      "header": "Delete  Loss Payee"
+    },
+    {
+      "id": "drive_other_car.test_case",
+      "sheet": "Drive Other Car",
+      "header": "Test Case #"
+    },
+    {
+      "id": "drive_other_car.transaction_type",
+      "sheet": "Drive Other Car",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "drive_other_car.transaction",
+      "sheet": "Drive Other Car",
+      "header": "Transaction"
+    },
+    {
+      "id": "drive_other_car.bodily_injury",
+      "sheet": "Drive Other Car",
+      "header": "Bodily Injury"
+    },
+    {
+      "id": "drive_other_car.optional_bl",
+      "sheet": "Drive Other Car",
+      "header": "Optional Bl"
+    },
+    {
+      "id": "drive_other_car.property_damage",
+      "sheet": "Drive Other Car",
+      "header": "Property Damage"
+    },
+    {
+      "id": "drive_other_car.medical",
+      "sheet": "Drive Other Car",
+      "header": "Medical"
+    },
+    {
+      "id": "drive_other_car.uninsured",
+      "sheet": "Drive Other Car",
+      "header": "Uninsured"
+    },
+    {
+      "id": "drive_other_car.collision",
+      "sheet": "Drive Other Car",
+      "header": "Collision"
+    },
+    {
+      "id": "drive_other_car.comprehensive",
+      "sheet": "Drive Other Car",
+      "header": "Comprehensive"
+    },
+    {
+      "id": "drive_other_car.of_individuals",
+      "sheet": "Drive Other Car",
+      "header": "# of Individuals"
+    },
+    {
+      "id": "drive_other_car.listed_drivers",
+      "sheet": "Drive Other Car",
+      "header": "Listed Drivers"
+    },
+    {
+      "id": "hired_vehicle_coverage.test_case",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Test Case #"
+    },
+    {
+      "id": "hired_vehicle_coverage.transaction_type",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "hired_vehicle_coverage.transaction",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Transaction"
+    },
+    {
+      "id": "hired_vehicle_coverage.bodily_injury",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Bodily Injury"
+    },
+    {
+      "id": "hired_vehicle_coverage.optional_bl",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Optional Bl"
+    },
+    {
+      "id": "hired_vehicle_coverage.property_damage",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Property Damage"
+    },
+    {
+      "id": "hired_vehicle_coverage.excess_hired_if_any",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Excess Hired (If Any)"
+    },
+    {
+      "id": "hired_vehicle_coverage.auto_loan_lease",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Auto Loan/Lease"
+    },
+    {
+      "id": "hired_vehicle_coverage.loss_payee_type",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Loss Payee Type"
+    },
+    {
+      "id": "hired_vehicle_coverage.loss_payee_name",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Loss Payee Name"
+    },
+    {
+      "id": "hired_vehicle_coverage.address",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Address"
+    },
+    {
+      "id": "hired_vehicle_coverage.city",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "City"
+    },
+    {
+      "id": "hired_vehicle_coverage.state",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "State"
+    },
+    {
+      "id": "hired_vehicle_coverage.zip",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Zip"
+    },
+    {
+      "id": "hired_vehicle_coverage.delete_loss_payee",
+      "sheet": "Hired Vehicle Coverage",
+      "header": "Delete  Loss Payee"
+    },
+    {
+      "id": "non_owned_vehicle.test_case",
+      "sheet": "Non Owned Vehicle",
+      "header": "Test Case #"
+    },
+    {
+      "id": "non_owned_vehicle.transaction_type",
+      "sheet": "Non Owned Vehicle",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "non_owned_vehicle.transaction",
+      "sheet": "Non Owned Vehicle",
+      "header": "Transaction"
+    },
+    {
+      "id": "non_owned_vehicle.bodily_injury",
+      "sheet": "Non Owned Vehicle",
+      "header": "Bodily Injury"
+    },
+    {
+      "id": "non_owned_vehicle.optional_bl",
+      "sheet": "Non Owned Vehicle",
+      "header": "Optional Bl"
+    },
+    {
+      "id": "non_owned_vehicle.property_damage",
+      "sheet": "Non Owned Vehicle",
+      "header": "Property Damage"
+    },
+    {
+      "id": "non_owned_vehicle.of_employees_if_any",
+      "sheet": "Non Owned Vehicle",
+      "header": "# of Employees (If Any)"
+    },
+    {
+      "id": "non_owned_vehicle.of_partners_if_any",
+      "sheet": "Non Owned Vehicle",
+      "header": "# of Partners (If Any)"
+    },
+    {
+      "id": "non_owned_vehicle.employees_as_addl_insureds",
+      "sheet": "Non Owned Vehicle",
+      "header": "Employees as Addl Insureds?"
+    },
+    {
+      "id": "non_owned_vehicle.auto_loan_lease",
+      "sheet": "Non Owned Vehicle",
+      "header": "Auto Loan/Lease"
+    },
+    {
+      "id": "non_owned_vehicle.loss_payee_type",
+      "sheet": "Non Owned Vehicle",
+      "header": "Loss Payee Type"
+    },
+    {
+      "id": "non_owned_vehicle.loss_payee_name",
+      "sheet": "Non Owned Vehicle",
+      "header": "Loss Payee Name"
+    },
+    {
+      "id": "non_owned_vehicle.address",
+      "sheet": "Non Owned Vehicle",
+      "header": "Address"
+    },
+    {
+      "id": "non_owned_vehicle.city",
+      "sheet": "Non Owned Vehicle",
+      "header": "City"
+    },
+    {
+      "id": "non_owned_vehicle.state",
+      "sheet": "Non Owned Vehicle",
+      "header": "State"
+    },
+    {
+      "id": "non_owned_vehicle.zip",
+      "sheet": "Non Owned Vehicle",
+      "header": "Zip"
+    },
+    {
+      "id": "non_owned_vehicle.delete_loss_payee",
+      "sheet": "Non Owned Vehicle",
+      "header": "Delete  Loss Payee"
+    },
+    {
+      "id": "nonown_prtnr.test_case",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Test Case #"
+    },
+    {
+      "id": "nonown_prtnr.transaction_type",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "nonown_prtnr.transaction",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Transaction"
+    },
+    {
+      "id": "nonown_prtnr.bodily_injury",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Bodily Injury"
+    },
+    {
+      "id": "nonown_prtnr.optional_bl",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Optional Bl"
+    },
+    {
+      "id": "nonown_prtnr.property_damage",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Property Damage"
+    },
+    {
+      "id": "nonown_prtnr.of_employees_if_any",
+      "sheet": "NONOWN-PRTNR",
+      "header": "# of Employees (If Any)"
+    },
+    {
+      "id": "nonown_prtnr.of_partners_if_any",
+      "sheet": "NONOWN-PRTNR",
+      "header": "# of Partners (If Any)"
+    },
+    {
+      "id": "nonown_prtnr.employees_as_addl_insureds",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Employees as Addl Insureds?"
+    },
+    {
+      "id": "nonown_prtnr.auto_loan_lease",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Auto Loan/Lease"
+    },
+    {
+      "id": "nonown_prtnr.loss_payee_type",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Loss Payee Type"
+    },
+    {
+      "id": "nonown_prtnr.loss_payee_name",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Loss Payee Name"
+    },
+    {
+      "id": "nonown_prtnr.address",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Address"
+    },
+    {
+      "id": "nonown_prtnr.city",
+      "sheet": "NONOWN-PRTNR",
+      "header": "City"
+    },
+    {
+      "id": "nonown_prtnr.state",
+      "sheet": "NONOWN-PRTNR",
+      "header": "State"
+    },
+    {
+      "id": "nonown_prtnr.zip",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Zip"
+    },
+    {
+      "id": "nonown_prtnr.delete_loss_payee",
+      "sheet": "NONOWN-PRTNR",
+      "header": "Delete  Loss Payee"
+    },
+    {
+      "id": "underwriter_questionaire.test_case_no",
+      "sheet": " Underwriter Questionaire",
+      "header": "Test Case No"
+    },
+    {
+      "id": "underwriter_questionaire.transaction_type",
+      "sheet": " Underwriter Questionaire",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "underwriter_questionaire.does_insured_have_valid_fein_fid",
+      "sheet": " Underwriter Questionaire",
+      "header": "Does Insured have valid FEIN/FID#?"
+    },
+    {
+      "id": "underwriter_questionaire.are_there_any_icc_or_puc_filings_required",
+      "sheet": " Underwriter Questionaire",
+      "header": "Are there any ICC or PUC filings required?"
+    },
+    {
+      "id": "underwriter_questionaire.do_operations_involve_transportation_of_hazardous_materials",
+      "sheet": " Underwriter Questionaire",
+      "header": "Do operations involve transportation of hazardous materials?"
+    },
+    {
+      "id": "underwriter_questionaire.is_any_snowplowing_snow_removal_done_for_a_fee",
+      "sheet": " Underwriter Questionaire",
+      "header": "Is any snowplowing/snow removal done for a fee?"
+    },
+    {
+      "id": "underwriter_questionaire.town_state_municipalities_big_box_stores",
+      "sheet": " Underwriter Questionaire",
+      "header": "Town, State, Municipalities, Big box stores"
+    },
+    {
+      "id": "underwriter_questionaire.residential",
+      "sheet": " Underwriter Questionaire",
+      "header": "Residential "
+    },
+    {
+      "id": "underwriter_questionaire.other",
+      "sheet": " Underwriter Questionaire",
+      "header": "Other"
+    },
+    {
+      "id": "underwriter_questionaire.any_exposure_to_flammables_explosives_or_chemicals",
+      "sheet": " Underwriter Questionaire",
+      "header": "Any exposure to flammables, explosives, or chemicals?"
+    },
+    {
+      "id": "underwriter_questionaire.any_policy_or_coverage_declined_cancelled_or_non_renewed_during_the_prior_3_years",
+      "sheet": " Underwriter Questionaire",
+      "header": "Any policy or coverage declined, cancelled, or non-renewed during the prior 3 years?"
+    },
+    {
+      "id": "underwriter_questionaire.explain",
+      "sheet": " Underwriter Questionaire",
+      "header": "Explain (Col 12)"
+    },
+    {
+      "id": "underwriter_questionaire.does_the_insured_provide_delivery_service",
+      "sheet": " Underwriter Questionaire",
+      "header": "Does the insured provide delivery service?"
+    },
+    {
+      "id": "underwriter_questionaire.explain_2",
+      "sheet": " Underwriter Questionaire",
+      "header": "Explain (Col 14)"
+    },
+    {
+      "id": "underwriter_questionaire.are_any_deliveries_subject_to_time_constraints",
+      "sheet": " Underwriter Questionaire",
+      "header": "Are any deliveries subject to time constraints?"
+    },
+    {
+      "id": "underwriter_questionaire.explain_3",
+      "sheet": " Underwriter Questionaire",
+      "header": "Explain (Col 16)"
+    },
+    {
+      "id": "underwriter_questionaire.do_employees_use_their_personal_autos_to_perform_any_delivery_services",
+      "sheet": " Underwriter Questionaire",
+      "header": "Do employees use their personal autos to perform any delivery services?"
+    },
+    {
+      "id": "underwriter_questionaire.explain_4",
+      "sheet": " Underwriter Questionaire",
+      "header": "Explain (Col 18)"
+    },
+    {
+      "id": "underwriter_questionaire.are_any_vehicles_used_by_family_members_not_employed_in_the_business",
+      "sheet": " Underwriter Questionaire",
+      "header": "Are any vehicles used by family members, NOT employed in the business?"
+    },
+    {
+      "id": "underwriter_questionaire.prior_coverage",
+      "sheet": " Underwriter Questionaire",
+      "header": "Prior Coverage"
+    },
+    {
+      "id": "underwriter_questionaire.carrier",
+      "sheet": " Underwriter Questionaire",
+      "header": "Carrier"
+    },
+    {
+      "id": "underwriter_questionaire.policy_number",
+      "sheet": " Underwriter Questionaire",
+      "header": "Policy Number"
+    },
+    {
+      "id": "underwriter_questionaire.expiration_date",
+      "sheet": " Underwriter Questionaire",
+      "header": "Expiration Date"
+    },
+    {
+      "id": "underwriter_questionaire.expiring_premium",
+      "sheet": " Underwriter Questionaire",
+      "header": "Expiring Premium"
+    },
+    {
+      "id": "underwriter_questionaire.agent_remarks_1",
+      "sheet": " Underwriter Questionaire",
+      "header": "Agent Remarks 1"
+    },
+    {
+      "id": "underwriter_questionaire.agent_remarks_2",
+      "sheet": " Underwriter Questionaire",
+      "header": "Agent Remarks 2"
+    },
+    {
+      "id": "underwriter_questionaire.agent_remarks_3",
+      "sheet": " Underwriter Questionaire",
+      "header": "Agent Remarks 3"
+    },
+    {
+      "id": "company_information.test_case",
+      "sheet": "Company Information",
+      "header": "Test Case #"
+    },
+    {
+      "id": "company_information.transaction_type",
+      "sheet": "Company Information",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "company_information.transaction",
+      "sheet": "Company Information",
+      "header": "Transaction"
+    },
+    {
+      "id": "company_information.car_id_code",
+      "sheet": "Company Information",
+      "header": "CAR ID Code"
+    },
+    {
+      "id": "company_information.send_ipm",
+      "sheet": "Company Information",
+      "header": "Send IPM"
+    },
+    {
+      "id": "company_information.send_mrb",
+      "sheet": "Company Information",
+      "header": "Send MRB"
+    },
+    {
+      "id": "company_information.declaration_print_option",
+      "sheet": "Company Information",
+      "header": "Declaration Print Option"
+    },
+    {
+      "id": "company_information.non_renewal_flag",
+      "sheet": "Company Information",
+      "header": "Non-Renewal Flag"
+    },
+    {
+      "id": "company_information.non_renew_reason",
+      "sheet": "Company Information",
+      "header": "Non-Renew Reason"
+    },
+    {
+      "id": "company_information.print_non_renewal_notice",
+      "sheet": "Company Information",
+      "header": "Print Non-Renewal Notice"
+    },
+    {
+      "id": "hired_vehicle.test_case",
+      "sheet": "Hired Vehicle",
+      "header": "Test Case #"
+    },
+    {
+      "id": "hired_vehicle.transaction_type",
+      "sheet": "Hired Vehicle",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "hired_vehicle.transaction",
+      "sheet": "Hired Vehicle",
+      "header": "Transaction"
+    },
+    {
+      "id": "hired_vehicle.bodily_injury",
+      "sheet": "Hired Vehicle",
+      "header": "Bodily Injury"
+    },
+    {
+      "id": "hired_vehicle.optional_bl",
+      "sheet": "Hired Vehicle",
+      "header": "Optional Bl"
+    },
+    {
+      "id": "hired_vehicle.property_damage",
+      "sheet": "Hired Vehicle",
+      "header": "Property Damage"
+    },
+    {
+      "id": "hired_vehicle.excess_hired_if_any",
+      "sheet": "Hired Vehicle",
+      "header": "Excess Hired (If Any)"
+    },
+    {
+      "id": "hired_vehicle.auto_loan_lease",
+      "sheet": "Hired Vehicle",
+      "header": "Auto Loan/Lease"
+    },
+    {
+      "id": "hired_vehicle.loss_payee_type",
+      "sheet": "Hired Vehicle",
+      "header": "Loss Payee Type"
+    },
+    {
+      "id": "hired_vehicle.loss_payee_name",
+      "sheet": "Hired Vehicle",
+      "header": "Loss Payee Name"
+    },
+    {
+      "id": "hired_vehicle.address",
+      "sheet": "Hired Vehicle",
+      "header": "Address"
+    },
+    {
+      "id": "hired_vehicle.city",
+      "sheet": "Hired Vehicle",
+      "header": "City"
+    },
+    {
+      "id": "hired_vehicle.state",
+      "sheet": "Hired Vehicle",
+      "header": "State"
+    },
+    {
+      "id": "hired_vehicle.zip",
+      "sheet": "Hired Vehicle",
+      "header": "Zip"
+    },
+    {
+      "id": "hired_vehicle.delete_loss_payee",
+      "sheet": "Hired Vehicle",
+      "header": "Delete  Loss Payee"
+    },
+    {
+      "id": "non_owned_vehicle.test_case_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Test Case #"
+    },
+    {
+      "id": "non_owned_vehicle.transaction_type_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Transaction Type"
+    },
+    {
+      "id": "non_owned_vehicle.transaction_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Transaction"
+    },
+    {
+      "id": "non_owned_vehicle.bodily_injury_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Bodily Injury"
+    },
+    {
+      "id": "non_owned_vehicle.optional_bl_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Optional Bl"
+    },
+    {
+      "id": "non_owned_vehicle.property_damage_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Property Damage"
+    },
+    {
+      "id": "non_owned_vehicle.of_employees_if_any_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "# of Employees (If Any)"
+    },
+    {
+      "id": "non_owned_vehicle.of_partners_if_any_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "# of Partners (If Any)"
+    },
+    {
+      "id": "non_owned_vehicle.employees_as_addl_insureds_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Employees as Addl Insureds?"
+    },
+    {
+      "id": "non_owned_vehicle.auto_loan_lease_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Auto Loan/Lease"
+    },
+    {
+      "id": "non_owned_vehicle.loss_payee_type_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Loss Payee Type"
+    },
+    {
+      "id": "non_owned_vehicle.loss_payee_name_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Loss Payee Name"
+    },
+    {
+      "id": "non_owned_vehicle.address_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Address"
+    },
+    {
+      "id": "non_owned_vehicle.city_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "City"
+    },
+    {
+      "id": "non_owned_vehicle.state_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "State"
+    },
+    {
+      "id": "non_owned_vehicle.zip_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Zip"
+    },
+    {
+      "id": "non_owned_vehicle.delete_loss_payee_2",
+      "sheet": "Non-Owned Vehicle",
+      "header": "Delete  Loss Payee"
+    },
+    {
+      "id": "application.test_case_no",
+      "sheet": "Application",
+      "header": "Test Case No"
+    },
+    {
+      "id": "application.had_your_license_revoked_or_suspended",
+      "sheet": "Application",
+      "header": "HAD YOUR LICENSE REVOKED OR SUSPENDED?"
+    },
+    {
+      "id": "application.has_your_automobile_insurance_policy_been_canceled_or_non_renewed_for_any_reason_in_the_last_three_years",
+      "sheet": "Application",
+      "header": "HAS YOUR AUTOMOBILE INSURANCE POLICY BEEN CANCELED OR NON-RENEWED FOR ANY REASON IN THE LAST THREE YEARS?"
+    },
+    {
+      "id": "application.general_information_remarks",
+      "sheet": "Application",
+      "header": "GENERAL INFORMATION REMARKS"
+    },
+    {
+      "id": "application.driver_information_remarks",
+      "sheet": "Application",
+      "header": "DRIVER INFORMATION REMARKS"
+    }
+  ],
+  "ui": {
+    "label": "Commercial Auto Package",
+    "group": "Monoline",
+    "detail_counts": true
+  },
+  "structure": {
+    "transaction_paths": [
+      [
+        "New Business",
+        "Endorsement",
+        "Cancellation",
+        "Reinstatement"
+      ],
+      [
+        "New Business",
+        "Endorsement",
+        "Cancellation",
+        "Add From Cancel"
+      ]
+    ],
+    "transaction_sheets": [
+      "Policy",
+      "Summary",
+      "Drive Other Car",
+      "Hired Vehicle Coverage",
+      "Non Owned Vehicle",
+      "NONOWN-PRTNR",
+      " Underwriter Questionaire",
+      "Company Information"
+    ],
+    "scenario_sheets": [
+      "Hired Vehicle",
+      "Non-Owned Vehicle",
+      "Application"
+    ],
+    "detail_sheets": [
+      "Driver",
+      "Vehicle"
+    ]
+  },
+  "lookups": {
+    "ma_city_zip": {
+      "Cambridge": "02139",
+      "Worcester": "01608",
+      "Springfield": "01103",
+      "Lowell": "01852"
+    },
+    "transaction_change_flag": {
+      "New Business": "Yes",
+      "Endorsement": "No",
+      "Cancellation": "No",
+      "Reinstatement": "No",
+      "Add From Cancel": "No"
+    }
+  },
+  "rules": [
+    {
+      "id": "fixed_policy_agent",
+      "target": "policy.agent",
+      "value": {
+        "literal": "00130"
+      }
+    },
+    {
+      "id": "ma_policy_city",
+      "target": "policy.city",
+      "value": {
+        "cycle": [
+          "Cambridge",
+          "Worcester",
+          "Springfield",
+          "Lowell"
+        ]
+      }
+    },
+    {
+      "id": "ma_policy_state",
+      "target": "policy.state",
+      "value": {
+        "literal": "MA"
+      }
+    },
+    {
+      "id": "ma_policy_zip",
+      "target": "policy.zip_code",
+      "value": {
+        "ref": "policy.city",
+        "lookup": "ma_city_zip"
+      }
+    },
+    {
+      "id": "policy_change",
+      "target": "policy.policy_change",
+      "value": {
+        "ref": "policy.transaction_type",
+        "lookup": "transaction_change_flag"
+      }
+    }
+  ]
+}

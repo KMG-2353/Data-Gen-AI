@@ -15,7 +15,18 @@ from dotenv import load_dotenv
 
 from app.llm_service import generate_test_data, detect_policy_type, detect_policy_type_from_headers
 from app.policies import get_handler
+from app.policies.mca import handler_from_rulebook
+from app.policies.configured_lob import ConfiguredLobHandler
+from app.policies.auto_policy import is_auto_policy_type
+from app.policies.auto_template import (
+    extract_formula_templates, apply_formula_templates,
+    extract_row_patterns, apply_row_patterns,
+)
 from app.rulebook import config as rb_config
+from app.rulebook.configured import (
+    RulebookError, active_rulebook, apply_rulebook, available_rulebooks,
+    rulebook_for_filename, validate_template,
+)
 from app.rulebook.profiles import select_profile
 from app.rulebook.scenario import parse_scenarios
 from app.rulebook.variety import enforce_address_consistency, enforce_variety_fields
@@ -25,6 +36,7 @@ from app.rulebook.primitives import US_STATES_DC
 # (phone/fax format + address-state spread). RRG/IMS/PAP manage their own
 # (restricted) states and are intentionally excluded.
 _SPG_LOBS = frozenset({"IM", "DW", "HO", "CARGO", "APD", "WH", "CPGL"})
+_PUBLIC_AUTO_LABELS = {"PAP": "Personal Auto Policy", "MPA": "Personal Auto Policy"}
 from app.policies.spg_cpgl import CPGL_BINDING_STATES as _CPGL_STATES
 from app.policies.ims import (
     canonical_sheet_name as _ims_canonical_sheet_name,
@@ -73,6 +85,15 @@ app.add_middleware(
 
 # Store uploaded file data temporarily
 sessions = {}
+
+
+@app.get("/api/lobs")
+def list_configured_lobs():
+    try:
+        return [{"name": book.label, "group": book.group, "detail_counts": book.detail_counts}
+                for book in available_rulebooks()]
+    except RulebookError as exc:
+        raise HTTPException(status_code=503, detail="LOB setup needs correction") from exc
 
 
 def _explicit_instruction_states(text: str) -> list[str]:
@@ -143,15 +164,38 @@ async def upload_file(file: UploadFile = File(...)):
             headers_by_sheet[sheet_title] = original_headers
             unique_headers_by_sheet[sheet_title] = unique_headers
 
-        workbook.close()
-
         if not headers_by_sheet:
             raise HTTPException(status_code=400, detail="No headers found in any sheet")
 
-        # Detect policy type from headers (primary); filename is kept as fallback
+        matched_book = rulebook_for_filename(file.filename)
+
+        # Detect from headers first. An explicit MCA filename must not be
+        # mistaken for IMS just because both templates use "Test Case No".
         detected_policy_type = detect_policy_type_from_headers(headers_by_sheet)
-        if detected_policy_type == "GENERIC":
-            detected_policy_type = detect_policy_type(file.filename)
+        if policy_type_for_upload == "MCA" and detected_policy_type != "PAP":
+            detected_policy_type = "MCA"
+        elif detected_policy_type == "GENERIC":
+            detected_policy_type = policy_type_for_upload
+        if matched_book is not None:
+            detected_policy_type = matched_book.lob
+
+        book = matched_book or active_rulebook(detected_policy_type)
+        if detected_policy_type == "MCA" and book is None:
+            raise HTTPException(status_code=503, detail="MCA generation is not configured")
+        if book is not None:
+            validate_template(book, file.filename, headers_by_sheet)
+
+        formula_templates_by_sheet = (
+            extract_formula_templates(workbook)
+            if is_auto_policy_type(detected_policy_type) or (book is not None and book.transaction_paths)
+            else {}
+        )
+        auto_policy_profile = getattr(get_handler(detected_policy_type), "auto_policy_profile", None)
+        row_patterns_by_sheet = (
+            extract_row_patterns(workbook, unique_headers_by_sheet)
+            if auto_policy_profile else {}
+        )
+        workbook.close()
 
         # Generate session ID
         session_id = str(uuid.uuid4())
@@ -162,6 +206,8 @@ async def upload_file(file: UploadFile = File(...)):
             "unique_headers_by_sheet": unique_headers_by_sheet,
             "filename": file.filename,
             "policy_type": detected_policy_type,
+            "formula_templates_by_sheet": formula_templates_by_sheet,
+            "row_patterns_by_sheet": row_patterns_by_sheet,
         }
 
         return {
@@ -169,9 +215,16 @@ async def upload_file(file: UploadFile = File(...)):
             "headers_by_sheet": headers_by_sheet,
             "sheet_names": list(headers_by_sheet.keys()),
             "sheet_count": len(headers_by_sheet),
+            "lob_name": book.label if book is not None else _PUBLIC_AUTO_LABELS.get(detected_policy_type),
+            "lob_group": book.group if book is not None else ("Monoline" if detected_policy_type in _PUBLIC_AUTO_LABELS else None),
+            "detail_counts": book.detail_counts if book is not None else (detected_policy_type in _PUBLIC_AUTO_LABELS),
             "filename": file.filename
         }
 
+    except HTTPException:
+        raise
+    except RulebookError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error processing file: {str(e)}")
 
@@ -188,6 +241,8 @@ async def generate_data(request: dict):
 
     if session_id not in sessions:
         raise HTTPException(status_code=404, detail="Session not found")
+    if not isinstance(lob_selection, list) or not all(isinstance(lob, str) for lob in lob_selection):
+        raise HTTPException(status_code=422, detail="lob_selection must be a list of LOB names")
 
     unique_headers_by_sheet = sessions[session_id]["unique_headers_by_sheet"]
     original_headers_by_sheet = sessions[session_id]["headers_by_sheet"]
@@ -198,12 +253,49 @@ async def generate_data(request: dict):
     policy_type = sessions[session_id].get("policy_type")
     if not policy_type:
         policy_type = detect_policy_type_from_headers(unique_headers_by_sheet)
-        if policy_type == "GENERIC":
-            policy_type = detect_policy_type(filename)
+        filename_policy_type = detect_policy_type(filename)
+        if filename_policy_type == "MCA" and policy_type != "PAP":
+            policy_type = "MCA"
+        elif policy_type == "GENERIC":
+            policy_type = filename_policy_type
         # Cache it so subsequent generate calls for same session are fast
         sessions[session_id]["policy_type"] = policy_type
     handler = get_handler(policy_type)
-    personal_auto_selected = any(
+    try:
+        book = active_rulebook(policy_type)
+    except RulebookError as exc:
+        raise HTTPException(status_code=503, detail="LOB setup needs correction") from exc
+    if book is not None and lob_selection and (
+        len(lob_selection) != 1 or lob_selection[0].strip().casefold() != book.label.casefold()
+    ):
+        raise HTTPException(status_code=422, detail="Selected LOB does not match the uploaded template")
+    if policy_type == "MCA":
+        try:
+            if book is not None:
+                handler = handler_from_rulebook(book)
+        except RulebookError as exc:
+            raise HTTPException(status_code=503, detail="LOB setup needs correction") from exc
+        if book is None:
+            raise HTTPException(status_code=503, detail="MCA generation is not configured")
+        if type(row_count) is not int or not 1 <= row_count <= 500:
+            raise HTTPException(status_code=422, detail="row_count must be an integer from 1 to 500")
+        for label, count in (("driver_count", driver_count), ("vehicle_count", vehicle_count)):
+            if count is not None and (type(count) is not int or count < 1):
+                raise HTTPException(status_code=422, detail=f"{label} must be a positive integer")
+    elif book is not None and book.transaction_paths:
+        if type(row_count) is not int or not 1 <= row_count <= 500:
+            raise HTTPException(status_code=422, detail="row_count must be an integer from 1 to 500")
+        for label, count in (("driver_count", driver_count), ("vehicle_count", vehicle_count)):
+            if count is not None and (type(count) is not int or count < 1):
+                raise HTTPException(status_code=422, detail=f"{label} must be a positive integer")
+        handler = ConfiguredLobHandler(book, driver_count or 1, vehicle_count or 1)
+    if book is not None:
+        try:
+            validate_template(book, filename, original_headers_by_sheet)
+        except RulebookError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+    auto_policy_profile = getattr(handler, "auto_policy_profile", None)
+    personal_auto_selected = policy_type != "MCA" and any(
         str(lob).strip().lower() in {"personal auto policy", "pap"}
         for lob in lob_selection
     )
@@ -257,6 +349,14 @@ async def generate_data(request: dict):
             f"for ALL test cases. Test Case Details must be \"{driver_count} Driver & {vehicle_count} Vehicle\"."
         )
         augmented_special = f"{combo_hint}\n{augmented_special}".strip() if augmented_special else combo_hint
+    if policy_type == "MCA":
+        count_hints = []
+        if driver_count is not None:
+            count_hints.append(f"MCA DRIVER COUNT: {driver_count}.")
+        if vehicle_count is not None:
+            count_hints.append(f"MCA VEHICLE COUNT: {vehicle_count}.")
+        if count_hints:
+            augmented_special = "\n".join(count_hints + [augmented_special]).strip()
 
     # Rulebook engine: select the profile (via existing detection) and parse any
     # scenarios from the special instructions. The handlers self-parse the same
@@ -457,6 +557,13 @@ async def generate_data(request: dict):
                     state_selection=effective_states,
                 )
 
+            if auto_policy_profile:
+                data = apply_row_patterns(
+                    data, sheet_name,
+                    sessions[session_id].get("row_patterns_by_sheet", {}),
+                    row_count, len(auto_policy_profile.transaction_paths[0]),
+                )
+
             generated_data_by_sheet[sheet_name] = {
                 "original_headers": original_headers,
                 "unique_headers": unique_headers,
@@ -483,6 +590,14 @@ async def generate_data(request: dict):
             if name in generated_data_by_sheet
         }
 
+        if book is not None:
+            generated_data_by_sheet = apply_rulebook(
+                book, generated_data_by_sheet,
+                driver_count=driver_count or 1, vehicle_count=vehicle_count or 1,
+            )
+            sessions[session_id]["rulebook_version"] = book.version
+            sessions[session_id]["rulebook_digest"] = book.digest
+
         # Store generated data in session
         sessions[session_id]["generated_data_by_sheet"] = generated_data_by_sheet
 
@@ -494,6 +609,8 @@ async def generate_data(request: dict):
             "scenario_adjustments": scenario_adjustments,
             "status": "complete"
         }
+    except RulebookError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
     except Exception as e:
         import traceback
         print(f"Error generating data: {traceback.format_exc()}")
@@ -551,6 +668,8 @@ async def download_excel(session_id: str):
                 except:
                     pass
             sheet.column_dimensions[column_letter].width = min(max_length + 2, 50)
+
+    apply_formula_templates(workbook, session.get("formula_templates_by_sheet", {}))
 
     # Save to BytesIO
     output = BytesIO()

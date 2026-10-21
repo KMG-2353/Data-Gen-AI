@@ -27,6 +27,7 @@ const API_BASE_URL = getApiBaseUrl();
 export const apiConfig = {
   baseURL: API_BASE_URL,
   endpoints: {
+    lobs: `${API_BASE_URL}/api/lobs`,
     upload: `${API_BASE_URL}/api/upload`,
     generate: `${API_BASE_URL}/api/generate`,
     download: (sessionId: string) => `${API_BASE_URL}/api/download/${sessionId}`,

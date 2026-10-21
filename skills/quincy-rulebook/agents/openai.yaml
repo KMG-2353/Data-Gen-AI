@@ -1,0 +1,3 @@
+interface:
+  display_name: "Quincy Rulebook"
+  short_description: "Maintain insurance data rules and field mappings"

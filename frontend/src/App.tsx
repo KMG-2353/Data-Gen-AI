@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TextareaAutoGrowDemo from "./components/shadcn-studio/textarea/textarea-17.tsx";
 import { Button } from "./components/ui/button.tsx";
 import { Input } from "./components/ui/input";
@@ -24,8 +24,8 @@ const MULTILINE_LOBS = [
 	"Property",
 ];
 const MONOLINE_LOBS = ["Personal Auto Policy"];
-
-const AUTO_POLICY_LOBS = ["Personal Auto Policy"];
+const AUTO_POLICY_LOBS = MONOLINE_LOBS;
+type ConfiguredLob = { name: string; group: "Monoline" | "Multiline"; detail_counts: boolean };
 
 const US_STATES: { value: string; label: string }[] = [
 	{ value: "AL", label: "Alabama" },
@@ -85,6 +85,9 @@ function App() {
 		Record<string, string[]>
 	>({});
 	const [sheetNames, setSheetNames] = useState<string[]>([]);
+	const [uploadedLobName, setUploadedLobName] = useState<string | null>(null);
+	const [uploadedDetailCounts, setUploadedDetailCounts] = useState(false);
+	const [configuredLobs, setConfiguredLobs] = useState<ConfiguredLob[]>([]);
 	const [sessionId, setSessionId] = useState<string | null>(null);
 	const [sepcialinstruction, setSepcialinstruction] = useState("");
 	const [isUploading, setIsUploading] = useState(false);
@@ -97,13 +100,27 @@ function App() {
 	const [vehicleCount, setVehicleCount] = useState<number | "">("");
 	const [generatedSheets, setGeneratedSheets] = useState<string[] | null>(null);
 
+	useEffect(() => {
+		fetch(apiConfig.endpoints.lobs)
+			.then((response) => response.ok ? response.json() : [])
+			.then((items: ConfiguredLob[]) => setConfiguredLobs(items))
+			.catch(() => setConfiguredLobs([]));
+	}, []);
+
 	const isAutoPolicy = selectedLobs.some((lob) =>
-		AUTO_POLICY_LOBS.includes(lob),
+		AUTO_POLICY_LOBS.includes(lob) ||
+		(lob === uploadedLobName && uploadedDetailCounts) ||
+		configuredLobs.some((item) => item.name === lob && item.detail_counts),
 	);
 
 	const handleFileSelect = async (file: File) => {
 		setIsUploading(true);
 		setGeneratedSheets(null);
+		setSessionId(null);
+		setUploadedLobName(null);
+		setUploadedDetailCounts(false);
+		setHeadersBySheet({});
+		setSheetNames([]);
 
 		try {
 			const formData = new FormData();
@@ -114,16 +131,27 @@ function App() {
 				body: formData,
 			});
 
-			if (!response.ok) throw new Error("Upload failed");
+			if (!response.ok) {
+				const issue = response.status < 500 ? await response.json().catch(() => null) : null;
+				throw new Error(issue?.detail ?? "Upload failed");
+			}
 
 			const data = await response.json();
-			console.log("Upload response:", data);
 			setHeadersBySheet(data.headers_by_sheet);
 			setSheetNames(data.sheet_names);
 			setSessionId(data.session_id);
+			setUploadedLobName(data.lob_name ?? null);
+			setUploadedDetailCounts(Boolean(data.detail_counts));
+			const detectedAutoLob = data.lob_name;
+			if (detectedAutoLob) {
+				setLineOfBusiness(data.lob_group ?? configuredLobs.find((item) => item.name === detectedAutoLob)?.group ?? "Monoline");
+				setSelectedLobs([detectedAutoLob]);
+			} else {
+				setSelectedLobs([]);
+			}
 		} catch (error) {
 			console.error("Upload error:", error);
-			alert("Failed to upload file. Please try again.");
+			alert(error instanceof Error ? error.message : "Failed to upload file. Please try again.");
 		} finally {
 			setIsUploading(false);
 		}
@@ -152,13 +180,16 @@ function App() {
 				}),
 			});
 
-			if (!response.ok) throw new Error("Generation failed");
+			if (!response.ok) {
+				const issue = response.status < 500 ? await response.json().catch(() => null) : null;
+				throw new Error(issue?.detail ?? "Generation failed");
+			}
 
 			const data = await response.json();
 			setGeneratedSheets(data.sheets_generated);
 		} catch (error) {
 			console.error("Generation error:", error);
-			alert("Failed to generate test cases. Please try again.");
+			alert(error instanceof Error ? error.message : "Failed to generate test cases. Please try again.");
 		} finally {
 			setIsGenerating(false);
 		}
@@ -190,11 +221,16 @@ function App() {
 		}
 	};
 
+	const detectedAutoLob = uploadedLobName ?? undefined;
+	const monolineLobs = [...new Set([...MONOLINE_LOBS, ...configuredLobs.filter((item) => item.group === "Monoline").map((item) => item.name)])];
+	const multilineLobs = [...new Set([...MULTILINE_LOBS, ...configuredLobs.filter((item) => item.group === "Multiline").map((item) => item.name)])];
 	const lobOptions =
 		lineOfBusiness === "Monoline"
-			? MONOLINE_LOBS
+			? detectedAutoLob
+				? [detectedAutoLob]
+				: monolineLobs
 			: lineOfBusiness === "Multiline"
-				? MULTILINE_LOBS
+				? multilineLobs
 				: [];
 
 	return (
@@ -204,8 +240,11 @@ function App() {
 				<h2 className="text-sm font-medium">
 					Upload your sample data sheet (accepted format - .xlsx)
 				</h2>
-				<FileUpload onFileSelect={handleFileSelect} />
-				{isUploading && <p className="text-sm text-gray-500">Uploading...</p>}
+			<FileUpload onFileSelect={handleFileSelect} />
+			{isUploading && <p className="text-sm text-gray-500">Uploading...</p>}
+			{detectedAutoLob && (
+				<p className="text-sm text-gray-700">LOB: {detectedAutoLob}</p>
+			)}
 			</div>
 			{sheetNames.length > 0 && (
 				<div className="w-full flex flex-col gap-3">
@@ -250,9 +289,9 @@ function App() {
 				{/* LOB type selector */}
 				<Select
 					value={lineOfBusiness}
-					onValueChange={(val) => {
+				onValueChange={(val) => {
 						setLineOfBusiness(val);
-						setSelectedLobs([]);
+						setSelectedLobs(detectedAutoLob ? [detectedAutoLob] : []);
 					}}
 				>
 					<SelectTrigger className="w-full sm:max-w-48">
@@ -262,7 +301,9 @@ function App() {
 						<SelectGroup>
 							<SelectLabel>Line of Business</SelectLabel>
 							<SelectItem value="Monoline">Monoline</SelectItem>
-							<SelectItem value="Multiline">Multiline</SelectItem>
+							<SelectItem value="Multiline" disabled={Boolean(detectedAutoLob)}>
+								Multiline
+							</SelectItem>
 						</SelectGroup>
 					</SelectContent>
 				</Select>

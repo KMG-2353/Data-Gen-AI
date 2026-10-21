@@ -21,6 +21,7 @@ from .spg_auto import CargoHandler, ApdHandler
 from .spg_wh import WhHandler
 from .spg_cpgl import CpglHandler
 from .mpa import MpaHandler
+from .mca import McaHandler
 
 
 _HANDLERS: dict[str, PolicyHandler] = {
@@ -36,6 +37,7 @@ _HANDLERS: dict[str, PolicyHandler] = {
     "WH": WhHandler(),
     "CPGL": CpglHandler(),
     "MPA": MpaHandler(),
+    "MCA": McaHandler(),
 }
 
 

@@ -2,11 +2,30 @@
 CLAUDE.md
 .claude/
 *.docx
+*.doc
 *.md
+!skills/quincy-rulebook/SKILL.md
+!backend/rulebooks/README.md
 *.pptx
+*.ppt
 .obsidian
 
 *.xlsx
+*.xls
 
 # Ignore Smart Environment folder
 .smart-env
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.bmp
+*.tif
+*.tiff
+*.ico
+*.svg
+*.pdf
+*.codex
+.codex-artifacts/
+.DS_Store

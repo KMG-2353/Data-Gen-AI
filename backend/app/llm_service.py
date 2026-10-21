@@ -315,9 +315,10 @@ def detect_policy_type_from_headers(headers_by_sheet: dict) -> str:
     """Detect policy type from workbook sheet names and header content.
 
     Checks sheet names and key header signals in order:
-      1. PAP  — has driver + vehicle + assignment sheets
-      2. IMS  — has 2+ commercial LOB sheets (crime, property, etc.)
-      3. GENERIC — fallback
+      1. MCA  — commercial-auto policy fields and coverage sheets
+      2. PAP  — has driver + vehicle + assignment sheets
+      3. IMS  — has 2+ commercial LOB sheets (crime, property, etc.)
+      4. GENERIC — fallback
 
     This is the primary detection path; filename-based detection is a
     legacy fallback for sessions that pre-date header storage.
@@ -328,6 +329,24 @@ def detect_policy_type_from_headers(headers_by_sheet: dict) -> str:
         for hdrs in headers_by_sheet.values()
         for h in hdrs
     ]
+
+    # Quincy MCA has its own Policy-level commercial-auto coverage switches
+    # and matching coverage sheets. Check before PAP and the broad IMS header
+    # signal ("Test Case No") so this template cannot inherit either handler.
+    policy_headers = {
+        h.lower().strip() for sheet, headers in headers_by_sheet.items()
+        if sheet.lower().strip() == "policy" for h in headers
+    }
+    mca_coverage_sheets = {
+        "hired vehicle coverage", "hired vehicle", "non owned vehicle",
+        "non-owned vehicle", "drive other car",
+    }
+    if (
+        {"hired vehicle coverage?", "non-owned vehicle coverage?"} <= policy_headers
+        and any(h in policy_headers for h in ("business type", "license # / fein"))
+        and len(set(sheets_lower) & mca_coverage_sheets) >= 2
+    ):
+        return "MCA"
 
     # PAP: must have driver + vehicle + assignment sheets.
     # "Vehical" is a known typo in the Quincy template — treat it as "vehicle".
