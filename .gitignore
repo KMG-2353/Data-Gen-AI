@@ -29,3 +29,7 @@ CLAUDE.md
 *.codex
 .codex-artifacts/
 .DS_Store
+
+# Private LOB source data: ignore every file type and nested folder.
+/Data/
+/DB-Data/

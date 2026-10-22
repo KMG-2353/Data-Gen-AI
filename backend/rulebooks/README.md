@@ -1,5 +1,13 @@
 # Editable LOB rulebooks
 
+## Private MCA source data
+
+Set `LOCAL_AUTO_DATA_DIR` in the backend's private `.env` to an absolute directory outside the repository. The MCA source must be at `MCA/MCA LIC, VIN NUM 1.xlsx` below that directory. Keep the source workbook out of uploads, rulebooks, generated fixtures, logs, and commits. The repository ignores its own `/Data/` and `/DB-Data/` folders, but the preferred source directory is outside the repository.
+
+When this variable is set, MCA generation continues to use synthetic/model data for its normal logic. The private workbook is opened only when the MCA download is requested from a loopback client. Complete Policy, Driver, and Veh records are selected locally and copied into the exported workbook after all model calls and rulebook processing. One Policy record is used per scenario; one Driver or Veh record per scenario and selected detail position. The same record stays linked through all transactions. Policy name and address, driver identity and licence fields, and vehicle identity, plate, year, model, style, type, town, and first location ZIP come from the source. Other fields keep their existing generated values. Incomplete source records are skipped; the download fails with a field-free error if there are too few complete records. Private rows are never added to the generation session or sent to the model.
+
+Set `LOCAL_AUTO_DATA_TOKEN` in the same private `.env` to a random value of at least 32 characters. The local frontend asks for this key when downloading an MCA workbook; it is not stored in the frontend or committed. The download requires the key, a loopback client, a local request host, and a local browser Origin or Referer. A hosted frontend cannot download private MCA data. Private exports omit uploaded template formulas and write all text as literal cells, so an Excel formula cannot send private cell contents elsewhere when the file is opened. The response returns `Cache-Control: no-store`. The downloaded workbook contains real sensitive values; store and share it accordingly. Restart the backend after changing `.env`.
+
 This directory is the starting configuration for the data generator. The backend can instead read approved JSON files from `DATA_RULEBOOK_DIR` on a writable runtime volume. It matches an uploaded filename to an active LOB configuration, checks the selected LOB against that match, and records the loaded version and SHA-256 digest in the session. `/api/lobs` lists display labels and controls so new configured LOBs appear in the UI without adding a frontend constant. The UI shows the LOB name and upload controls; application and rulebook details remain internal.
 
 ## What MCA supports now

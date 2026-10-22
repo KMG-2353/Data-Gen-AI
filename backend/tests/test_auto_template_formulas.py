@@ -8,7 +8,8 @@ from openpyxl import Workbook, load_workbook
 from app import main
 
 
-def test_auto_upload_and_download_translate_source_formulas():
+def test_auto_upload_and_download_translate_source_formulas(monkeypatch):
+    monkeypatch.setenv("LOCAL_AUTO_DATA_DIR", "")
     source = Workbook()
     policy = source.active
     policy.title = "Policy"

@@ -181,7 +181,8 @@ function App() {
 			});
 
 			if (!response.ok) {
-				const issue = response.status < 500 ? await response.json().catch(() => null) : null;
+				const issue = response.status < 500 || response.status === 503
+					? await response.json().catch(() => null) : null;
 				throw new Error(issue?.detail ?? "Generation failed");
 			}
 
@@ -197,18 +198,36 @@ function App() {
 
 	const handleDownload = async () => {
 		if (!sessionId) return;
-
-		const response = await fetch(apiConfig.endpoints.download(sessionId));
-		const blob = await response.blob();
-
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = `test_data_${sessionId.slice(0, 8)}.xlsx`;
-		document.body.appendChild(a);
-		a.click();
-		document.body.removeChild(a);
-		URL.revokeObjectURL(url);
+		try {
+			const endpoint = apiConfig.endpoints.download(sessionId);
+			let response = await fetch(endpoint);
+			if (response.status === 401) {
+				const localHosts = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+				const apiUrl = new URL(endpoint, window.location.href);
+				if (apiUrl.protocol !== "http:" || !localHosts.has(apiUrl.hostname)
+					|| !localHosts.has(window.location.hostname)) {
+					throw new Error("Private MCA export requires a local frontend and backend");
+				}
+				const key = window.prompt("Enter the local MCA export key from the backend's private .env file:");
+				if (!key) return;
+				response = await fetch(endpoint, { headers: { "X-Local-Data-Token": key } });
+			}
+			if (!response.ok) {
+				const issue = response.status < 500 ? await response.json().catch(() => null) : null;
+				throw new Error(issue?.detail ?? "Download failed");
+			}
+			const blob = await response.blob();
+			const url = URL.createObjectURL(blob);
+			const a = document.createElement("a");
+			a.href = url;
+			a.download = `test_data_${sessionId.slice(0, 8)}.xlsx`;
+			document.body.appendChild(a);
+			a.click();
+			document.body.removeChild(a);
+			URL.revokeObjectURL(url);
+		} catch (error) {
+			alert(error instanceof Error ? error.message : "Download failed");
+		}
 	};
 
 	const toggleLob = (lob: string) => {

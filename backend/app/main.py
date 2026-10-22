@@ -4,18 +4,23 @@ import re
 # An LLM value containing e.g. 0x0B otherwise crashes the entire xlsx download.
 _ILLEGAL_XLSX_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from openpyxl import load_workbook, Workbook
 from io import BytesIO
 import uuid
 import os
+from ipaddress import ip_address
+from hmac import compare_digest
+from pathlib import Path
+from urllib.parse import urlsplit
 from dotenv import load_dotenv
 
 from app.llm_service import generate_test_data, detect_policy_type, detect_policy_type_from_headers
 from app.policies import get_handler
 from app.policies.mca import handler_from_rulebook
+from app.policies.mca_local_data import LocalAutoDataError, apply_mca_local_data
 from app.policies.configured_lob import ConfiguredLobHandler
 from app.policies.auto_policy import is_auto_policy_type
 from app.policies.auto_template import (
@@ -85,6 +90,22 @@ app.add_middleware(
 
 # Store uploaded file data temporarily
 sessions = {}
+
+
+def _local_private_export_request(request: Request) -> bool:
+    """Require a local peer and a browser page served from this machine."""
+    try:
+        if not request.client or not ip_address(request.client.host).is_loopback:
+            return False
+        if request.url.hostname not in {"localhost", "127.0.0.1", "::1"}:
+            return False
+        page_url = request.headers.get("origin") or request.headers.get("referer")
+        if not page_url:
+            return False
+        parsed = urlsplit(page_url)
+        return parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+    except ValueError:
+        return False
 
 
 @app.get("/api/lobs")
@@ -618,7 +639,7 @@ async def generate_data(request: dict):
 
 
 @app.get("/api/download/{session_id}")
-async def download_excel(session_id: str):
+async def download_excel(session_id: str, request: Request):
     """Download generated data as Excel file with all sheets"""
     if session_id not in sessions:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -629,6 +650,23 @@ async def download_excel(session_id: str):
         raise HTTPException(status_code=400, detail="No generated data found")
 
     generated_data_by_sheet = session["generated_data_by_sheet"]
+    sourced_fields: dict[str, frozenset[str]] = {}
+    local_root = os.getenv("LOCAL_AUTO_DATA_DIR", "").strip()
+    if session.get("policy_type") == "MCA" and local_root:
+        if not _local_private_export_request(request):
+            raise HTTPException(status_code=403, detail="Private MCA export requires a local browser connection")
+        export_token = os.getenv("LOCAL_AUTO_DATA_TOKEN", "")
+        if len(export_token) < 32:
+            raise HTTPException(status_code=503, detail="Private MCA export key is not configured")
+        supplied_token = request.headers.get("X-Local-Data-Token", "")
+        if not compare_digest(supplied_token, export_token):
+            raise HTTPException(status_code=401, detail="Private MCA export key required")
+        try:
+            generated_data_by_sheet, sourced_fields = apply_mca_local_data(
+                generated_data_by_sheet, Path(local_root)
+            )
+        except LocalAutoDataError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     # Create Excel workbook
     workbook = Workbook()
@@ -655,7 +693,10 @@ async def download_excel(session_id: str):
                 # the write boundary keeps ANY model output safe to serialise.
                 if isinstance(value, str):
                     value = _ILLEGAL_XLSX_CHARS.sub("", value)
-                sheet.cell(row=row_idx, column=col_idx, value=value)
+                cell = sheet.cell(row=row_idx, column=col_idx, value=value)
+                if sourced_fields and isinstance(value, str):
+                    # Private exports contain no executable formulas.
+                    cell.data_type = "s"
 
         # Auto-adjust column widths
         for column in sheet.columns:
@@ -669,7 +710,8 @@ async def download_excel(session_id: str):
                     pass
             sheet.column_dimensions[column_letter].width = min(max_length + 2, 50)
 
-    apply_formula_templates(workbook, session.get("formula_templates_by_sheet", {}))
+    if not sourced_fields:
+        apply_formula_templates(workbook, session.get("formula_templates_by_sheet", {}))
 
     # Save to BytesIO
     output = BytesIO()
@@ -681,5 +723,5 @@ async def download_excel(session_id: str):
     return StreamingResponse(
         output,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
+        headers={"Content-Disposition": f"attachment; filename={filename}", "Cache-Control": "no-store"}
     )
