@@ -8,6 +8,8 @@ from typing import Any
 
 from openpyxl import load_workbook
 
+from .auto_policy import normalize
+
 
 SOURCE_FILE = Path("MCA") / "MCA LIC, VIN NUM 1.xlsx"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
@@ -29,7 +31,12 @@ _FIELD_MAP = {
         "Make/Model": "Make/Model", "Style": "Style", "Type": "BODTYP",
         "Town or State": "LOCCTY",
     },
+    "Premium screen": {"Year": "MODLYR", "Make/Model": "Make/Model", "Style": "Style"},
 }
+# Output sheet -> private source sheet. Premium screen rows repeat the Vehicle
+# rows' vehicles, so both draw from the same Veh record per scenario/detail.
+_SOURCE_SHEET = {"Policy": "Policy", "Driver": "Driver", "Vehicle": "Veh", "Premium screen": "Veh"}
+_REQUIRED_SHEETS = ("Policy", "Driver", "Vehicle")
 _CASE_ID = re.compile(r"TS-(\d+)-\d+(?:-(\d+))?\Z")
 
 
@@ -46,6 +53,8 @@ def _source_text(field: str, value: Any) -> str:
         return ""
     if field == "DTEBTH" and isinstance(value, (date, datetime)):
         return value.strftime("%m%d%Y")
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)  # Excel stores whole numbers (years, ZIPs, plates) as floats
     if field in {"Zip Code", "LOCZIP"} and isinstance(value, int) and not isinstance(value, bool):
         return f"{value:05d}"
     return _text(value)
@@ -97,8 +106,8 @@ def _read_sources(root: Path) -> dict[str, tuple[dict[str, str], ...]]:
 
 
 def _position(row: dict[str, Any], sheet: str) -> tuple[int, int]:
-    id_field = {"Policy": "Test Case No", "Driver": "Test Case #", "Vehicle": "Test Case"}[sheet]
-    match = _CASE_ID.fullmatch(_text(row.get(id_field)))
+    case_id = next((value for key, value in row.items() if normalize(key) in {"test case", "test case no"}), None)
+    match = _CASE_ID.fullmatch(_text(case_id))
     if not match:
         raise LocalAutoDataError(f"MCA {sheet} row has no valid test case identifier")
     return int(match.group(1)), int(match.group(2) or 1)
@@ -118,25 +127,30 @@ def apply_mca_local_data(
     No private value is placed in the generation session or passed to an LLM.
     The same source record is reused across a scenario's four transactions.
     """
-    for sheet in ("Policy", "Driver", "Vehicle"):
+    for sheet in _REQUIRED_SHEETS:
         if sheet not in generated:
             raise LocalAutoDataError(f"MCA output is missing the {sheet} sheet")
     source = _read_sources(root)
+    # Detail stride per source sheet, taken from its primary output sheet so
+    # Premium screen row TS-n-t-d gets the same vehicle as Vehicle row TS-n-t-d.
+    strides = {
+        _SOURCE_SHEET[sheet]: max((_position(row, sheet)[1] for row in generated[sheet]["data"]), default=1)
+        for sheet in _REQUIRED_SHEETS
+    }
     result: dict[str, dict[str, Any]] = {}
     sourced: dict[str, frozenset[str]] = {}
     for sheet, entry in generated.items():
-        if sheet not in ("Policy", "Driver", "Vehicle"):
+        if sheet not in _SOURCE_SHEET:
             result[sheet] = {**entry, "data": [dict(row) for row in entry["data"]]}
             continue
-        rows = entry["data"]
-        details = max((_position(row, sheet)[1] for row in rows), default=1)
-        source_sheet = "Veh" if sheet == "Vehicle" else sheet
+        source_sheet = _SOURCE_SHEET[sheet]
+        details = strides[source_sheet]
         updated_rows = []
         changed_keys: set[str] = set()
         output_headers = set(entry["unique_headers"])
-        for row in rows:
+        for row in entry["data"]:
             scenario, detail = _position(row, sheet)
-            index = scenario - 1 if sheet == "Policy" else (scenario - 1) * details + detail - 1
+            index = scenario - 1 if source_sheet == "Policy" else (scenario - 1) * details + detail - 1
             values = _record(source[source_sheet], index, sheet)
             updated = dict(row)
             for target, source_key in _FIELD_MAP[sheet].items():

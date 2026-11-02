@@ -176,3 +176,63 @@ def test_private_excel_text_cannot_become_an_output_formula(monkeypatch, tmp_pat
         assert output["Policy"]["B2"].data_type == "s"
     finally:
         main.sessions.pop("private-formula", None)
+
+
+def _with_premium(generated):
+    generated["Premium screen"] = {
+        "original_headers": ["Test Case No", "Year", "Make/Model", "Style", "Bodily Injury"],
+        "unique_headers": ["Test Case No", "Year", "Make/Model", "Style", "Bodily Injury"],
+        "data": [{"Test Case No": f"TS-01-{step:02d}-{detail:02d}", "Year": "1999", "Make/Model": "llm",
+                  "Style": "llm", "Bodily Injury": "100/300"} for step in range(1, 5) for detail in (1, 2)],
+    }
+    return generated
+
+
+def test_premium_screen_vehicle_details_come_from_the_same_source_vehicle(tmp_path):
+    _source(tmp_path)
+    source = tmp_path / "MCA" / "MCA LIC, VIN NUM 1.xlsx"
+    book = load_workbook(source)
+    book["Veh"]["E3"] = "Second Model"
+    book.save(source)
+    result, sourced = apply_mca_local_data(_with_premium(_generated()), tmp_path)
+    vehicle, premium = result["Vehicle"]["data"], result["Premium screen"]["data"]
+    for veh_row, prem_row in zip(vehicle, premium):
+        assert veh_row["Test Case"] == prem_row["Test Case No"]
+        assert prem_row["Make/Model"] == veh_row["Make/Model"]
+    assert [row["Make/Model"] for row in premium[:2]] == ["Private Model", "Second Model"]
+    assert all(row["Year"] == "2020" and row["Style"] == "Sedan" for row in premium)
+    assert all(row["Bodily Injury"] == "100/300" for row in premium)  # non-vehicle columns untouched
+    assert sourced["Premium screen"] == {"Year", "Make/Model", "Style"}
+
+
+def test_whole_number_floats_are_written_exactly_as_in_the_sheet(tmp_path):
+    _source(tmp_path)
+    source = tmp_path / "MCA" / "MCA LIC, VIN NUM 1.xlsx"
+    book = load_workbook(source)
+    book["Veh"]["B2"] = 2020.0
+    book["Veh"]["C2"] = 123456.0
+    book["Veh"]["H2"] = 2108.0
+    book.save(source)
+    result, _ = apply_mca_local_data(_with_premium(_generated()), tmp_path)
+    assert result["Vehicle"]["data"][0]["Zip"] == "02108"
+    assert result["Premium screen"]["data"][0]["Year"] == "2020"
+
+
+def test_private_merge_cannot_put_a_non_dropdown_value_in_vehicle_type(tmp_path):
+    from app.rulebook.configured import active_rulebook, keep_dropdowns
+    _source(tmp_path)
+    source = tmp_path / "MCA" / "MCA LIC, VIN NUM 1.xlsx"
+    book = load_workbook(source)
+    book["Veh"]["I3"] = "truck"                       # second vehicle: case variant of an option
+    book.save(source)
+    generated = _generated()
+    generated["Vehicle"]["original_headers"].append("Type")
+    generated["Vehicle"]["unique_headers"].append("Type")
+    for row in generated["Vehicle"]["data"]:
+        row["Type"] = "Private Passenger"
+    merged, _ = apply_mca_local_data(generated, tmp_path)
+    result = keep_dropdowns(active_rulebook("MCA"), merged, generated)
+    types = [row["Type"] for row in result["Vehicle"]["data"]]
+    assert types[0] == "Private Passenger"            # source "Car" is not an option -> keep generated
+    assert types[1] == "Truck"                        # source "truck" -> canonical option
+    assert result["Vehicle"]["data"][0]["VIN"] == "1HGCM82633A000000"   # non-dropdown fields still sourced

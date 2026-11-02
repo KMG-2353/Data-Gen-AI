@@ -1,11 +1,11 @@
-# Claude
-CLAUDE.md
+
 .claude/
 *.docx
 *.doc
 *.md
 !skills/quincy-rulebook/SKILL.md
 !backend/rulebooks/README.md
+!HANDOVER.md
 *.pptx
 *.ppt
 .obsidian

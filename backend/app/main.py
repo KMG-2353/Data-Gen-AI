@@ -30,7 +30,7 @@ from app.policies.auto_template import (
 from app.rulebook import config as rb_config
 from app.rulebook.configured import (
     RulebookError, active_rulebook, apply_rulebook, available_rulebooks,
-    rulebook_for_filename, validate_template,
+    keep_dropdowns, prompt_constraints, rulebook_for_filename, validate_template,
 )
 from app.rulebook.profiles import select_profile
 from app.rulebook.scenario import parse_scenarios
@@ -456,6 +456,10 @@ async def generate_data(request: dict):
                 original_row_count=row_count,
                 special_instruction=augmented_special,
             )
+            if book is not None:
+                # Dual-emit: the same dropdown lists apply_rulebook snaps to.
+                dropdowns = prompt_constraints(book, sheet_name)
+                additional_rules = "\n".join(part for part in (additional_rules, dropdowns) if part)
 
             print(f"Generating {effective_row_count} rows for sheet '{sheet_name}' (type={sheet_type}) with headers: {unique_headers}")
 
@@ -662,11 +666,13 @@ async def download_excel(session_id: str, request: Request):
         if not compare_digest(supplied_token, export_token):
             raise HTTPException(status_code=401, detail="Private MCA export key required")
         try:
-            generated_data_by_sheet, sourced_fields = apply_mca_local_data(
+            merged, sourced_fields = apply_mca_local_data(
                 generated_data_by_sheet, Path(local_root)
             )
         except LocalAutoDataError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
+        book = active_rulebook("MCA")
+        generated_data_by_sheet = keep_dropdowns(book, merged, generated_data_by_sheet) if book else merged
 
     # Create Excel workbook
     workbook = Workbook()

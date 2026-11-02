@@ -30,10 +30,16 @@ class AutoPolicyProfile:
     scenario_sheets: frozenset[str]
     detail_sheets: frozenset[str]
     case_prefix: str = "TS"
+    detail_count_from: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         if not self.transaction_paths or any(not path for path in self.transaction_paths):
             raise ValueError("Auto Policy transaction paths must not be empty")
+
+    def count_source(self, sheet_name: str) -> str:
+        """Detail sheet whose selected count sizes this sheet (itself by default)."""
+        sources = {sheet_key(sheet): sheet_key(source) for sheet, source in self.detail_count_from}
+        return sources.get(sheet_key(sheet_name), sheet_key(sheet_name))
 
 
 @dataclass(frozen=True)

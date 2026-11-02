@@ -17,11 +17,12 @@ MCA_PROFILE = AutoPolicyProfile(
     ),
     transaction_sheets=frozenset({
         "Policy", "Summary", "Drive Other Car", "Hired Vehicle Coverage",
-        "Non Owned Vehicle", "NONOWN-PRTNR", " Underwriter Questionaire",
+        "Non Owned Vehicle", "NONOWN-PRTNR", "Underwriter Questionaire",
         "Company Information",
     }),
     scenario_sheets=frozenset({"Hired Vehicle", "Non-Owned Vehicle", "Application"}),
-    detail_sheets=frozenset({"Driver", "Vehicle"}),
+    detail_sheets=frozenset({"Driver", "Vehicle", "Premium screen"}),
+    detail_count_from=(("Premium screen", "Vehicle"),),
 )
 
 _COVERAGE_FLAGS = {
@@ -86,6 +87,8 @@ class McaHandler:
         name = sheet_key(sheet_name)
         if name in {"policy", "driver", "vehicle", "summary"}:
             return name
+        if name in {sheet_key(sheet) for sheet in self.auto_policy_profile.detail_sheets}:
+            return "detail"
         if name in {sheet_key(sheet) for sheet in self.auto_policy_profile.scenario_sheets}:
             return "scenario"
         if name in {sheet_key(sheet) for sheet in self.auto_policy_profile.transaction_sheets}:
@@ -111,7 +114,7 @@ class McaHandler:
         if policy_data:
             plan = _plan_for_policy_rows(policy_data, self.auto_policy_profile)
             if name in {sheet_key(sheet) for sheet in self.auto_policy_profile.detail_sheets}:
-                per_transaction = _selected_count(special_instruction, name) or 1
+                per_transaction = _selected_count(special_instruction, self.auto_policy_profile.count_source(name)) or 1
                 return len(plan) * per_transaction, (
                     f"Generate {per_transaction} {sheet_name} record(s) per Policy transaction. "
                     "Identifiers and transaction types will be aligned with Policy."
@@ -147,6 +150,8 @@ class McaHandler:
         previous_sheets_data: dict[str, list[dict[str, Any]]] | None = None,
     ) -> list[dict[str, Any]]:
         name = sheet_key(sheet_name)
+        if self.detect_sheet_type(sheet_name) == "unknown":
+            return [dict(row) for row in rows]
         if name == "policy":
             plan = _plan_for_policy_rows(rows, self.auto_policy_profile)
         else:
@@ -154,11 +159,12 @@ class McaHandler:
             if not policy:
                 return [dict(row) for row in rows]
             plan = _plan_for_policy_rows(policy, self.auto_policy_profile)
-        detail_count = _selected_count(special_instruction, name) or 1
+        detail_count = _selected_count(special_instruction, self.auto_policy_profile.count_source(name)) or 1
         aligned = align_rows(rows, plan, sheet_name, self.auto_policy_profile, detail_count)
+        detail_sheet = name in {sheet_key(sheet) for sheet in self.auto_policy_profile.detail_sheets}
         result = []
         for index, row in enumerate(aligned):
-            item = plan[index // detail_count] if name in {"driver", "vehicle"} else (
+            item = plan[index // detail_count] if detail_sheet else (
                 next(item for item in plan if item.step == 1 and item.scenario == index + 1)
                 if name in {sheet_key(sheet) for sheet in self.auto_policy_profile.scenario_sheets}
                 else plan[index]
@@ -189,7 +195,7 @@ class McaHandler:
                         updated[key] = "Yes" if enabled else "No"
                     elif coverage_name == "drive other car" and normalize(key) in {"collision", "comprehensive"}:
                         updated[key] = row[key]
-                    elif (not enabled or flag is not True) and normalize(key) not in {"test case", "test case no", "transaction type", "transaction"}:
+                    elif (not enabled or flag is not True) and normalize(key) not in {"test case", "test case no", "transaction type", "transactions", "transaction"}:
                         updated[key] = ""
             if name in {sheet_key(sheet) for sheet in self.auto_policy_profile.scenario_sheets}:
                 if name == "hired vehicle" or item.scenario > 1:
@@ -226,5 +232,6 @@ def handler_from_rulebook(book: Rulebook) -> McaHandler:
         transaction_sheets=book.transaction_sheets,
         scenario_sheets=book.scenario_sheets,
         detail_sheets=book.detail_sheets,
+        detail_count_from=book.detail_count_from,
     )
     return McaHandler(profile)

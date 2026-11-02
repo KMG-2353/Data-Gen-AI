@@ -21,9 +21,12 @@ if __name__ == "__main__":
         if args.template:
             workbook = load_workbook(args.template, read_only=True, data_only=False)
             try:
+                # Same rule as upload: a sheet with no row-1 headers (e.g. a hidden
+                # dropdown-list sheet) is not a template sheet.
                 headers = {
-                    sheet.title: [str(cell.value) for cell in sheet[1] if cell.value]
+                    sheet.title: row
                     for sheet in workbook.worksheets
+                    if (row := [str(cell.value) for cell in sheet[1] if cell.value])
                 }
             finally:
                 workbook.close()

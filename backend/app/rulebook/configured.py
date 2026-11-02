@@ -13,6 +13,8 @@ import os
 import re
 from typing import Any
 
+from .primitives import column_seed, is_no, is_yes, spread_pick
+
 
 class RulebookError(ValueError):
     """An invalid rulebook or a generated record violating its contract."""
@@ -36,6 +38,7 @@ class Field:
     pattern: str | None = None
     required: bool = False
     required_when: dict[str, Any] | None = None
+    snap_to_allowed: bool = False
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,7 @@ class Rulebook:
     group: str = "Monoline"
     detail_counts: bool = False
     lookups: tuple[tuple[str, tuple[tuple[str, Any], ...]], ...] = ()
+    detail_count_from: tuple[tuple[str, str], ...] = ()
 
 
 def _references(condition: Any, depth: int = 0) -> set[str]:
@@ -120,6 +124,9 @@ def _parse_fields(items: list[Any]) -> tuple[Field, ...]:
         pattern = item.get("pattern")
         required = item.get("required", False)
         required_when = item.get("required_when")
+        snap = item.get("snap_to_allowed", False)
+        if type(snap) is not bool or (snap and not allowed):
+            raise RulebookError(f"field {item['id']} snap_to_allowed needs allowed values")
         if not isinstance(allowed, list) or not all(_scalar(value) for value in allowed):
             raise RulebookError(f"field {item['id']} has invalid allowed values")
         if pattern is not None:
@@ -134,7 +141,7 @@ def _parse_fields(items: list[Any]) -> tuple[Field, ...]:
         if required_when is not None:
             _references(required_when)
         fields.append(Field(item["id"], item["sheet"], item["header"],
-                            tuple(allowed), pattern, required, required_when))
+                            tuple(allowed), pattern, required, required_when, snap))
     ids = [field.id for field in fields]
     locations = [(field.sheet, field.header) for field in fields]
     if len(ids) != len(set(ids)) or len(locations) != len(set(locations)):
@@ -227,6 +234,14 @@ def _parse_structure(structure: Any) -> tuple[tuple[tuple[str, ...], ...], dict[
     if paths and ("Policy" not in groups["transaction_sheets"] or
                   not groups["scenario_sheets"] or not groups["detail_sheets"]):
         raise RulebookError("transaction structure needs Policy, scenario and detail sheets")
+    count_from = structure.get("detail_count_from", {})
+    if not isinstance(count_from, dict) or not all(
+        sheet in groups["detail_sheets"] and source in groups["detail_sheets"] and sheet != source
+        and source in {"Driver", "Vehicle"}
+        for sheet, source in count_from.items()
+    ):
+        raise RulebookError("detail_count_from must map a detail sheet to Driver or Vehicle")
+    groups["detail_count_from"] = tuple(sorted(count_from.items()))
     return tuple(tuple(path) for path in paths), groups
 
 
@@ -273,7 +288,8 @@ def load_rulebook(path: Path) -> Rulebook:
     label, group, detail_counts = _parse_ui(data.get("ui", {}), data["lob"])
     return Rulebook(data["lob"], data["version"], sha256(raw).hexdigest(), fields,
                     rules, names, sheets, paths, groups["transaction_sheets"],
-                    groups["scenario_sheets"], groups["detail_sheets"], label, group, detail_counts, lookups)
+                    groups["scenario_sheets"], groups["detail_sheets"], label, group, detail_counts, lookups,
+                    groups["detail_count_from"])
 
 
 def _rulebook_root() -> Path:
@@ -381,6 +397,60 @@ def _fires(condition: dict[str, Any] | None, fields: dict[str, Field], row: dict
     return {"gt": actual > expected, "gte": actual >= expected, "lt": actual < expected, "lte": actual <= expected}[op]
 
 
+def _option_key(value: Any) -> str:
+    """Compare dropdown options ignoring case, spaces, "$" and thousands commas."""
+    return re.sub(r"[\s,$]", "", str(value).casefold())
+
+
+def snap_to_allowed(value: Any, allowed: tuple[Any, ...], row_index: int, header: str) -> Any:
+    """Return the canonical allowed option for ``value`` (idempotent).
+
+    Blank stays blank. A format variant ("1000", "$30/30 Days", "Y") maps to its
+    option; anything else is replaced by a deterministic per-row pick so a cell
+    can never leave the approved list.
+    """
+    if value is None or value == "":
+        return value
+    wanted = _option_key(value)
+    for option in allowed:
+        if _option_key(option) == wanted:
+            return option
+    yes_no = {_option_key(option): option for option in allowed}
+    if set(yes_no) == {"yes", "no"} and (is_yes(value) or is_no(value)):
+        return yes_no["yes" if is_yes(value) else "no"]
+    return spread_pick(row_index, allowed, seed=column_seed(header))
+
+
+def keep_dropdowns(book: Rulebook, merged: dict[str, dict[str, Any]],
+                   fallback: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """After an export-time merge, keep each snap_to_allowed cell on its list.
+
+    A merged value that is a format variant of an option becomes that option;
+    one that is not an option is replaced by the already-validated ``fallback``
+    cell from the same row, so external data can never bypass a dropdown.
+    """
+    for field in book.fields:
+        if not field.snap_to_allowed or field.sheet not in merged:
+            continue
+        keys = {_option_key(option): option for option in field.allowed_values}
+        rows = merged[field.sheet]["data"]
+        for row, original in zip(rows, fallback.get(field.sheet, {}).get("data", ())):
+            value = row.get(field.header)
+            if value is None or value == "" or field.header not in row:
+                continue
+            row[field.header] = keys.get(_option_key(value), original.get(field.header, ""))
+    return merged
+
+
+def prompt_constraints(book: Rulebook, sheet: str) -> str:
+    """Prompt fragment naming each dropdown field's exact options for ``sheet``."""
+    lines = [
+        f'- "{field.header}" must be exactly one of: ' + " | ".join(str(option) for option in field.allowed_values)
+        for field in book.fields if field.sheet == sheet and field.allowed_values
+    ]
+    return "Use only these dropdown options (copy the text exactly):\n" + "\n".join(lines) if lines else ""
+
+
 def apply_rulebook(book: Rulebook, generated: dict[str, dict[str, Any]],
                    driver_count: int, vehicle_count: int) -> dict[str, dict[str, Any]]:
     """Return a new workbook data mapping after deterministic rules are applied."""
@@ -436,6 +506,8 @@ def apply_rulebook(book: Rulebook, generated: dict[str, dict[str, Any]],
                 raise RulebookError(f"required field missing: {field.sheet}!{field.header} row {row_index}")
             if value is None or value == "":
                 continue
+            if field.snap_to_allowed:
+                value = row[field.header] = snap_to_allowed(value, field.allowed_values, row_index - 2, field.header)
             if field.allowed_values and value not in field.allowed_values:
                 raise RulebookError(f"value outside allowed options: {field.sheet}!{field.header} row {row_index}")
             if field.pattern is not None and re.fullmatch(field.pattern, str(value)) is None:

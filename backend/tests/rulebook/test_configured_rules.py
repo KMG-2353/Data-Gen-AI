@@ -107,9 +107,10 @@ def test_mca_policy_agent_is_fixed_text_in_rulebook_and_export():
     from app import main
 
     book = load_rulebook(Path(__file__).resolve().parents[2] / "rulebooks" / "mca.json")
-    data = _data()
-    for row in data["Policy"]["data"]:
-        row["Agent"] = "model-output"
+    data = {"Policy": {"data": [
+        {"Test Case No": f"TS-01-0{step}", "Transactions": transaction, "Agent": "model-output"}
+        for step, transaction in enumerate(("New Business", "Endorsement"), start=1)
+    ]}}
     result = apply_rulebook(book, data, driver_count=1, vehicle_count=1)
     assert [row["Agent"] for row in result["Policy"]["data"]] == ["00130", "00130"]
 
@@ -145,8 +146,10 @@ def test_mca_policy_city_state_zip_are_linked_by_scenario_and_export_as_text():
     rows = [
         {
             "Test Case No": f"TS-{scenario:02d}-{transaction:02d}",
-            "Transaction Type": transaction_type,
+            "Transactions": transaction_type,
             "Policy Change": "bad",
+            "Driver Change": "bad",
+            "Vehicle Change": "bad",
             "City": "Wrong City",
             "State": "NY",
             "Zip code": "99999",
@@ -170,6 +173,8 @@ def test_mca_policy_city_state_zip_are_linked_by_scenario_and_export_as_text():
         for _ in range(4)
     ]
     assert all(row["State"] == "MA" and row["Zip code"] == approved[row["City"]] for row in policy)
+    for flag in ("Policy Change", "Driver Change", "Vehicle Change"):
+        assert [row[flag] for row in policy] == ["Yes", "No", "No", "No"] * 5
     assert [row["City"] for row in rows] == ["Wrong City"] * 20
 
     session_id = "mca-location-text-test"
@@ -428,6 +433,29 @@ def test_configured_planner_rejects_details_without_policy_rows(tmp_path):
         handler.post_process([{"Test Case": "bad"}], "Vehicle", "", {})
 
 
+def test_detail_count_from_sizes_extra_detail_sheet_from_its_source_count(tmp_path):
+    from app.policies.configured_lob import ConfiguredLobHandler
+
+    data = json.loads(_book(tmp_path, []).read_text())
+    data["structure"] = {
+        "transaction_paths": [["New Business", "Endorsement"]],
+        "transaction_sheets": ["Policy"], "scenario_sheets": ["Application"],
+        "detail_sheets": ["Vehicle", "Premium screen"],
+        "detail_count_from": {"Premium screen": "Vehicle"},
+    }
+    path = tmp_path / "mca.json"
+    path.write_text(json.dumps(data))
+    handler = ConfiguredLobHandler(load_rulebook(path), driver_count=1, vehicle_count=3)
+    policy = handler.post_process([{"Test Case No": "x"} for _ in range(2)], "Policy", "")
+    assert handler.detect_sheet_type("Premium screen") == "detail"
+    assert handler.build_sheet_context("Premium screen", policy, None, 1)[0] == 6
+    for invalid in ({"Premium screen": "Application"}, {"Vehicle": "Vehicle"}, {"Unlisted": "Vehicle"}):
+        data["structure"]["detail_count_from"] = invalid
+        path.write_text(json.dumps(data))
+        with pytest.raises(RulebookError, match="detail_count_from"):
+            load_rulebook(path)
+
+
 def test_field_dropdown_format_and_conditional_required_checks(tmp_path):
     path = _book(tmp_path, [])
     data = json.loads(path.read_text())
@@ -473,3 +501,39 @@ def test_lookup_table_derives_value_and_fails_on_unmapped_input(tmp_path):
     path.write_text(json.dumps(data))
     with pytest.raises(RulebookError, match="no lookup value"):
         apply_rulebook(load_rulebook(path), _data(), 1, 1)
+
+
+def test_snap_to_allowed_keeps_every_dropdown_cell_on_the_approved_list(tmp_path):
+    from app.rulebook.configured import prompt_constraints, snap_to_allowed
+    path = _book(tmp_path, [])
+    data = json.loads(path.read_text())
+    options = ["No Coverage", "200", "1,000", "$30/30 days"]
+    vehicle = next(field for field in data["fields"] if field["id"] == "vehicle.coverage")
+    vehicle.update({"allowed_values": options, "snap_to_allowed": True})
+    path.write_text(json.dumps(data))
+    book = load_rulebook(path)
+    generated = _data()
+    for row, value in zip(generated["Vehicle"]["data"], ("1000", "$9,999 deductible")):
+        row["Collision"] = value
+    result = apply_rulebook(book, generated, 1, 1)["Vehicle"]["data"]
+    assert result[0]["Collision"] == "1,000"          # format variant -> canonical option
+    assert result[1]["Collision"] in options          # unknown -> deterministic in-list pick
+    assert apply_rulebook(book, generated, 1, 1)["Vehicle"]["data"][1]["Collision"] == result[1]["Collision"]
+    assert snap_to_allowed("$30/30 DAYS", tuple(options), 0, "Collision") == "$30/30 days"
+    assert snap_to_allowed("", tuple(options), 0, "Collision") == ""
+    assert all(snap_to_allowed(snap_to_allowed(v, tuple(options), 3, "C"), tuple(options), 3, "C")
+               == snap_to_allowed(v, tuple(options), 3, "C") for v in ("1000", "junk", "200"))
+    assert snap_to_allowed("Y", ("Yes", "No"), 0, "Waiver") == "Yes"
+    assert snap_to_allowed("false", ("Yes", "No"), 0, "Waiver") == "No"
+    prompt = prompt_constraints(book, "Vehicle")
+    assert '"Collision" must be exactly one of: No Coverage | 200 | 1,000 | $30/30 days' in prompt
+    assert prompt_constraints(book, "Policy") == ""
+
+
+def test_snap_to_allowed_requires_a_list(tmp_path):
+    path = _book(tmp_path, [])
+    data = json.loads(path.read_text())
+    data["fields"][2]["snap_to_allowed"] = True
+    path.write_text(json.dumps(data))
+    with pytest.raises(RulebookError, match="snap_to_allowed"):
+        load_rulebook(path)

@@ -17,6 +17,7 @@ class ConfiguredLobHandler:
             transaction_sheets=book.transaction_sheets,
             scenario_sheets=book.scenario_sheets,
             detail_sheets=book.detail_sheets,
+            detail_count_from=book.detail_count_from,
         )
         self.detail_counts = {"driver": driver_count, "vehicle": vehicle_count}
 
@@ -48,7 +49,7 @@ class ConfiguredLobHandler:
             return original_row_count, ""
         plan = self._plan(policy_data)
         if sheet_key(sheet_name) in {sheet_key(name) for name in self.auto_policy_profile.detail_sheets}:
-            return len(plan) * self.detail_counts.get(sheet_key(sheet_name), 1), "Keep each detail record linked to its policy transaction."
+            return len(plan) * self.detail_counts.get(self.auto_policy_profile.count_source(sheet_name), 1), "Keep each detail record linked to its policy transaction."
         if kind == "scenario":
             return len(policy_data) // len(self.auto_policy_profile.transaction_paths[0]), "Keep one record per scenario."
         if kind == "transaction":
@@ -75,5 +76,5 @@ class ConfiguredLobHandler:
             if not policy:
                 raise RulebookError(f"{sheet_name} needs Policy rows first")
             plan = self._plan(policy)
-        count = self.detail_counts.get(sheet_key(sheet_name), 1)
+        count = self.detail_counts.get(self.auto_policy_profile.count_source(sheet_name), 1)
         return align_rows(rows, plan, sheet_name, self.auto_policy_profile, count)

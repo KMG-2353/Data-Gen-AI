@@ -151,7 +151,7 @@ def test_mca_policy_expands_scenarios_into_reference_transaction_paths():
 def test_mca_transaction_and_scenario_tabs_have_distinct_cardinality():
     handler = get_handler("MCA")
     policies = handler.post_process([{"Test Case No": "x", "Transaction Type": "x"} for _ in range(8)], "Policy", "")
-    for sheet in ("Summary", "Drive Other Car", "Hired Vehicle Coverage", "Non Owned Vehicle", "NONOWN-PRTNR", " Underwriter Questionaire", "Company Information"):
+    for sheet in ("Summary", "Drive Other Car", "Hired Vehicle Coverage", "Non Owned Vehicle", "NONOWN-PRTNR", "Underwriter Questionaire", "Company Information"):
         count, _ = handler.build_sheet_context(sheet, policies, None, 2)
         assert count == 8, sheet
     for sheet in ("Hired Vehicle", "Non-Owned Vehicle", "Application"):
@@ -285,3 +285,119 @@ def test_mca_non_owned_scenario_keeps_only_reference_payee_fields():
         "State": "MA", "Zip": "02101",
     }
     assert result[1] == {key: ("TS-02-01" if key == "Test Case #" else "") for key in row}
+
+
+def test_mca_unclassified_sheet_passes_through_instead_of_failing_generation():
+    handler = get_handler("MCA")
+    policies = handler.post_process([{"Test Case No": "x", "Transaction Type": "x"} for _ in range(4)], "Policy", "")
+    rows = [{"Test Case No": "x", "Year": "2020"} for _ in range(5)]
+    assert handler.detect_sheet_type("Rating Notes") == "unknown"
+    assert handler.build_sheet_context("Rating Notes", policies, None, 5)[0] == 5
+    assert handler.post_process(rows, "Rating Notes", "", {"Policy": policies}) == rows
+
+
+def test_mca_premium_screen_rows_follow_selected_vehicle_count():
+    handler = get_handler("MCA")
+    policies = handler.post_process([{"Test Case No": "x", "Transactions": "x"} for _ in range(4)], "Policy", "")
+    instruction = "MCA DRIVER COUNT: 3. MCA VEHICLE COUNT: 2."
+    assert handler.build_sheet_context("Premium screen", policies, None, 5, instruction)[0] == 8
+    rows = [{"Test Case No": "x", "Transactions": "x", "Year": str(i)} for i in range(8)]
+    result = handler.post_process(rows, "Premium screen", instruction, {"Policy": policies})
+    assert [row["Test Case No"] for row in result] == [
+        f"TS-01-{step:02d}-{vehicle:02d}" for step in range(1, 5) for vehicle in (1, 2)]
+    assert [row["Transactions"] for row in result][::2] == [row["Transactions"] for row in policies]
+
+
+def test_mca_coverage_clearing_keeps_renamed_transactions_column():
+    handler = get_handler("MCA")
+    policies = handler.post_process([{"Test Case No": "x", "Transactions": "x", "Drive Other Car Coverage?": "Yes"}
+                                     for _ in range(4)], "Policy", "")
+    rows = [{"Test Case No": "x", "Transactions": "x", "Transaction": "x", "Bodily Injury": "100"} for _ in range(4)]
+    result = handler.post_process(rows, "Hired Vehicle Coverage", "", {"Policy": policies})
+    assert [row["Transactions"] for row in result] == [row["Transactions"] for row in policies]
+    assert [row["Bodily Injury"] for row in result] == ["", "", "", ""]
+
+
+def test_revised_lifecycle_template_uploads_and_generates_every_sheet(monkeypatch):
+    """The 14-sheet revision (renamed IDs, Premium screen) must generate end to end."""
+    import json
+    from pathlib import Path
+
+    snapshot = json.loads((Path(__file__).resolve().parents[2] / "rulebooks" / "mca.json").read_text())
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    for sheet, headers in snapshot["template"]["sheets"].items():
+        workbook.create_sheet(sheet).append(headers)
+    stream = BytesIO()
+    workbook.save(stream)
+
+    monkeypatch.setattr(main, "generate_test_data", lambda **kwargs: [
+        dict.fromkeys(kwargs["headers"], "model") for _ in range(kwargs["row_count_override"])])
+    client = TestClient(main.app)
+    upload = client.post("/api/upload", data={"lob_selection": "Commercial Auto Package"}, files={"file": (
+        "MCA_Policy_Transaction_Lifecycle.xlsx", stream.getvalue(),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
+    assert upload.status_code == 200, upload.text
+    session_id = upload.json()["session_id"]
+    try:
+        response = client.post("/api/generate", json={
+            "session_id": session_id, "row_count": 2, "driver_count": 1, "vehicle_count": 2,
+            "lob_selection": ["Commercial Auto Package"],
+        })
+        assert response.status_code == 200, response.text
+        sheets = main.sessions[session_id]["generated_data_by_sheet"]
+        assert set(sheets) == set(snapshot["template"]["sheets"])
+        policy = sheets["Policy"]["data"]
+        premium = sheets["Premium screen"]["data"]
+        assert len(policy) == 8 and len(premium) == 16
+        assert premium[0]["Test Case No"] == "TS-01-01-01" and premium[-1]["Test Case No"] == "TS-02-04-02"
+        assert [row["Transactions"] for row in premium[::2]] == [row["Transactions"] for row in policy]
+        assert [row["Driver Change"] for row in policy] == ["Yes", "No", "No", "No"] * 2
+    finally:
+        main.sessions.pop(session_id, None)
+
+
+def test_vehicle_dropdowns_only_emit_quincy_screen_options(monkeypatch):
+    """Model output outside the Vehicle screen dropdowns is snapped onto the approved list."""
+    import json
+    from pathlib import Path
+
+    rulebook = json.loads((Path(__file__).resolve().parents[2] / "rulebooks" / "mca.json").read_text())
+    dropdowns = {f["header"]: f["allowed_values"] for f in rulebook["fields"]
+                 if f["sheet"] == "Vehicle" and f.get("snap_to_allowed")}
+    assert {"Type", "Reg Status", "Anti-Theft", "Optional BI", "Collision", "Towing"} <= set(dropdowns)
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    for sheet, headers in rulebook["template"]["sheets"].items():
+        workbook.create_sheet(sheet).append(headers)
+    stream = BytesIO()
+    workbook.save(stream)
+    prompts = []
+
+    def junk_model(**kwargs):
+        prompts.append(kwargs.get("additional_rules", ""))
+        junk = {"Collision": "1000", "Rental": "$30/30 Days", "Waiver": "Y", "Type": "Pickup",
+                "Optional BI": "999/999", "Anti-Theft": "Alarm"}
+        return [{h: junk.get(h, "model") for h in kwargs["headers"]} for _ in range(kwargs["row_count_override"])]
+
+    monkeypatch.setattr(main, "generate_test_data", junk_model)
+    client = TestClient(main.app)
+    upload = client.post("/api/upload", data={"lob_selection": "Commercial Auto Package"}, files={"file": (
+        "MCA_Policy_Transaction_Lifecycle.xlsx", stream.getvalue(),
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")})
+    session_id = upload.json()["session_id"]
+    try:
+        response = client.post("/api/generate", json={
+            "session_id": session_id, "row_count": 2, "driver_count": 1, "vehicle_count": 2,
+            "lob_selection": ["Commercial Auto Package"],
+        })
+        assert response.status_code == 200, response.text
+        rows = main.sessions[session_id]["generated_data_by_sheet"]["Vehicle"]["data"]
+        for header, allowed in dropdowns.items():
+            assert all(row[header] in allowed for row in rows if row[header] != ""), header
+        assert {row["Collision"] for row in rows} == {"1,000"}
+        assert {row["Rental"] for row in rows} == {"$30/30 days"}
+        assert {row["Waiver"] for row in rows} == {"Yes"}
+        assert any('"Anti-Theft" must be exactly one of' in prompt for prompt in prompts)
+    finally:
+        main.sessions.pop(session_id, None)
