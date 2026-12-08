@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from typing import Any
 import re
 
+from app.rulebook.configured import scenario_path_index
+
 
 def normalize(value: object) -> str:
     return re.sub(r"[^a-z0-9]+", " ", str(value).casefold()).strip()
@@ -31,10 +33,18 @@ class AutoPolicyProfile:
     detail_sheets: frozenset[str]
     case_prefix: str = "TS"
     detail_count_from: tuple[tuple[str, str], ...] = ()
+    # Extra detail positions per transaction beyond the selected count (one when
+    # the rulebook adds/deletes a driver or vehicle on later transactions).
+    detail_slots: int = 0
+    # Path index per test case, cycled (rulebook ``structure.path_cycle``); empty
+    # means one path after another.
+    path_cycle: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.transaction_paths or any(not path for path in self.transaction_paths):
             raise ValueError("Auto Policy transaction paths must not be empty")
+        if self.path_cycle and set(self.path_cycle) != set(range(len(self.transaction_paths))):
+            raise ValueError("Auto Policy path cycle must use every transaction path index")
 
     def count_source(self, sheet_name: str) -> str:
         """Detail sheet whose selected count sizes this sheet (itself by default)."""
@@ -58,9 +68,25 @@ def plan_transactions(scenario_count: int, profile: AutoPolicyProfile) -> tuple[
                     f"{profile.case_prefix}-{scenario:02d}-{step:02d}")
         for scenario in range(1, scenario_count + 1)
         for step, transaction in enumerate(
-            profile.transaction_paths[(scenario - 1) % len(profile.transaction_paths)], 1
+            profile.transaction_paths[scenario_path_index(len(profile.transaction_paths), profile.path_cycle, scenario)], 1
         )
     )
+
+
+def scenario_count_for_rows(row_count: int, profile: AutoPolicyProfile) -> int:
+    """Number of test cases whose planned transactions are exactly ``row_count`` rows.
+
+    Paths may differ in length (2026-12-02: a six-step retroactive test case), so
+    the count follows the path cycle instead of dividing by one path length.
+    """
+    total = scenarios = 0
+    while total < row_count:
+        scenarios += 1
+        total += len(profile.transaction_paths[
+            scenario_path_index(len(profile.transaction_paths), profile.path_cycle, scenarios)])
+    if not scenarios or total != row_count:
+        raise ValueError(f"{profile.name} Policy rows ({row_count}) do not match whole transaction paths")
+    return scenarios
 
 
 def scenario_count_from_plan(plan: tuple[Transaction, ...]) -> int:

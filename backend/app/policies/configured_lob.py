@@ -4,7 +4,9 @@ from __future__ import annotations
 from typing import Any
 
 from app.rulebook.configured import Rulebook, RulebookError
-from .auto_policy import AutoPolicyProfile, align_rows, plan_transactions, sheet_key
+from .auto_policy import (
+    AutoPolicyProfile, align_rows, plan_transactions, scenario_count_for_rows, scenario_count_from_plan, sheet_key,
+)
 
 
 class ConfiguredLobHandler:
@@ -18,6 +20,7 @@ class ConfiguredLobHandler:
             scenario_sheets=book.scenario_sheets,
             detail_sheets=book.detail_sheets,
             detail_count_from=book.detail_count_from,
+            path_cycle=book.path_cycle,
         )
         self.detail_counts = {"driver": driver_count, "vehicle": vehicle_count}
 
@@ -34,10 +37,11 @@ class ConfiguredLobHandler:
         return "unknown"
 
     def _plan(self, policy_rows: list[dict[str, Any]]):
-        size = len(self.auto_policy_profile.transaction_paths[0])
-        if not policy_rows or len(policy_rows) % size:
-            raise RulebookError(f"Policy rows must be a multiple of {size}")
-        return plan_transactions(len(policy_rows) // size, self.auto_policy_profile)
+        try:
+            scenarios = scenario_count_for_rows(len(policy_rows or ()), self.auto_policy_profile)
+        except ValueError as exc:
+            raise RulebookError("Policy rows must match whole transaction paths") from exc
+        return plan_transactions(scenarios, self.auto_policy_profile)
 
     def build_sheet_context(self, sheet_name: str, policy_data: list[dict[str, Any]] | None,
                             driver_data: list[dict[str, Any]] | None, original_row_count: int,
@@ -51,7 +55,7 @@ class ConfiguredLobHandler:
         if sheet_key(sheet_name) in {sheet_key(name) for name in self.auto_policy_profile.detail_sheets}:
             return len(plan) * self.detail_counts.get(self.auto_policy_profile.count_source(sheet_name), 1), "Keep each detail record linked to its policy transaction."
         if kind == "scenario":
-            return len(policy_data) // len(self.auto_policy_profile.transaction_paths[0]), "Keep one record per scenario."
+            return scenario_count_from_plan(plan), "Keep one record per scenario."
         if kind == "transaction":
             return len(plan), "Keep one record per policy transaction."
         return original_row_count, ""

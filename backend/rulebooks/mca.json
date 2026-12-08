@@ -1,6 +1,6 @@
 {
   "lob": "MCA",
-  "version": "6",
+  "version": "25",
   "template": {
     "filename_prefixes": [
       "MCA-input 1.0",
@@ -70,7 +70,8 @@
         "Reinstate Date(mmddyyyy)",
         "Retro Endorsement Date(mmddyyyy)",
         "Days of Notice",
-        "Cancel Reason(Notice)"
+        "Cancel Reason(Notice)",
+        "Anticipated Eff Date(mmddyyyy)"
       ],
       "Driver": [
         "Test Case No",
@@ -100,6 +101,7 @@
         "Style",
         "Type",
         "Use",
+        "Trailer Use",
         "Size",
         "Radius",
         "Secondary Class",
@@ -123,7 +125,6 @@
         "Full Glass",
         "Rental",
         "Towing",
-        "Auto Plus",
         "Auto Loan/Lease",
         "Loss Payee Transaction",
         "Loss Payee Type",
@@ -144,12 +145,11 @@
         "First Name",
         "Last Name",
         "Registration State",
-        "Business Description",
-        "Business Type",
         "FreeForm Vehicle Transaction",
         "FreeForm Type",
         "FreeForm Street Address",
         "FreeForm Auto Plus",
+        "FreeForm Rental",
         "Delete Loss Payee 1",
         "Delete Loss Payee 2"
       ],
@@ -157,11 +157,6 @@
         "Test Case No",
         "Transactions",
         "Transaction",
-        "Bodily Injury",
-        "Optional Bl",
-        "Property Damage",
-        "Medical",
-        "Uninsured",
         "Collision",
         "Comprehensive",
         "# of Individuals",
@@ -171,11 +166,7 @@
         "Test Case No",
         "Transactions",
         "Transaction",
-        "Bodily Injury",
-        "Optional Bl",
-        "Property Damage",
         "Excess Hired (If Any)",
-        "Auto Loan/Lease",
         "Loss Payee Transaction",
         "Loss Payee Type",
         "Loss Payee Name",
@@ -197,13 +188,9 @@
         "Test Case No",
         "Transactions",
         "Transaction",
-        "Bodily Injury",
-        "Optional Bl",
-        "Property Damage",
         "# of Employees (If Any)",
         "# of Partners (If Any)",
         "Employees as Addl Insureds?",
-        "Auto Loan/Lease",
         "Loss Payee Transaction",
         "Loss Payee Type",
         "Loss Payee Name",
@@ -225,9 +212,6 @@
         "Test Case No",
         "Transactions",
         "Transaction",
-        "Bodily Injury",
-        "Optional Bl",
-        "Property Damage",
         "# of Employees (If Any)",
         "# of Partners (If Any)",
         "Employees as Addl Insureds?",
@@ -248,7 +232,7 @@
         "Loss Payee 2 Zip",
         "Delete  Loss Payee 1",
         "Delete Loss Payee 2",
-        "Delete Coverage "
+        "Delete Coverage"
       ],
       "Underwriter Questionaire": [
         "Test Case No",
@@ -277,7 +261,11 @@
         "Expiring Premium",
         "Agent Remarks 1",
         "Agent Remarks 2",
-        "Agent Remarks 3"
+        "Agent Remarks 3",
+        "Is a formal safety program in operation?",
+        "Do over 50% of the employees use their autos in the business?",
+        "Is there a vehicle maintenance program in operation?",
+        "Does the applicant obtain MVR verifications?"
       ],
       "Company Information": [
         "Test Case No",
@@ -292,31 +280,38 @@
         "Non-Renew Reason",
         "Print Non-Renewal Notice"
       ],
-      "Premium screen": [
+      "IRPM Worksheet": [
         "Test Case No",
         "Transactions",
-        "Transaction",
-        "Year",
-        "Make/Model",
-        "Style",
-        "Bodily Injury",
-        "Optional Bodily Injury",
-        "Property Damage",
-        "Uninsured Motorists",
-        "Underinsured Motorists",
-        "PIP Limit/Ded/Type",
-        "Medical Payments",
-        "Collision",
-        "Waiver",
-        "LCL",
-        "Comprehensive",
-        "Full Glass",
-        "Rental",
-        "Towing",
-        "Auto Plus Endorsement",
-        "Audio, Visual Data/Tapes",
+        "IRPM Transaction",
         "Liability IRPM Adjustment",
-        "Physical Damage IRPM Adjustment"
+        "Physical Damage IRPM Adjustment",
+        "LC Safety Organization Credit",
+        "LC Safety Organization Debit",
+        "LC Safety Organization Justification",
+        "LC Management Credit",
+        "LC Management Debit",
+        "LC Management Justification",
+        "LC Equipment Credit",
+        "LC Equipment Debit",
+        "LC Equipment Justification",
+        "LC Employees Credit",
+        "LC Employees Debit",
+        "LC Employees Justification",
+        "PD Safety Organization Credit",
+        "PD Safety Organization Debit",
+        "PD Safety Organization Justification",
+        "PD Management Credit",
+        "PD Management Debit",
+        "PD Management Justification",
+        "PD Equipment Credit",
+        "PD Equipment Debit",
+        "PD Equipment Justification",
+        "PD Employees Credit",
+        "PD Employees Debit",
+        "PD Employees Justification",
+        "Based on review of information contained in",
+        "I judge this risk to be"
       ],
       "Hired Vehicle": [
         "Test Case #",
@@ -361,7 +356,12 @@
         "GENERAL INFORMATION REMARKS",
         "DRIVER INFORMATION REMARKS"
       ]
-    }
+    },
+    "hidden_sheets": [
+      "Hired Vehicle",
+      "Non-Owned Vehicle",
+      "Application"
+    ]
   },
   "fields": [
     {
@@ -467,12 +467,24 @@
     {
       "id": "policy.retro_active",
       "sheet": "Policy",
-      "header": "Retro active"
+      "header": "Retro active",
+      "allowed_values": [
+        "Endorse",
+        "Final Cancel",
+        "Reinstate"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "policy.retro_option",
       "sheet": "Policy",
-      "header": "Retro Option"
+      "header": "Retro Option",
+      "allowed_values": [
+        "1",
+        "3",
+        "4"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "policy.test_case_details",
@@ -537,7 +549,20 @@
     {
       "id": "policy.business_type",
       "sheet": "Policy",
-      "header": "Business Type"
+      "header": "Business Type",
+      "allowed_values": [
+        "Corporation",
+        "Individual",
+        "Joint Venture",
+        "LLC",
+        "Estate",
+        "NOC",
+        "Non Profit",
+        "Partnership",
+        "Other Organization",
+        "Trust"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "policy.license_fein",
@@ -547,7 +572,14 @@
     {
       "id": "policy.phone_type",
       "sheet": "Policy",
-      "header": "Phone Type"
+      "header": "Phone Type",
+      "allowed_values": [
+        "Cell",
+        "Home",
+        "Work"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "policy.phone_number",
@@ -557,7 +589,17 @@
     {
       "id": "policy.payment_plan",
       "sheet": "Policy",
-      "header": "Payment Plan"
+      "header": "Payment Plan",
+      "allowed_values": [
+        "Direct Bill - 01 Pay",
+        "Direct Bill - 02 Pay",
+        "Direct Bill - 04 Pay",
+        "Direct Bill - 09 Pay",
+        "EFT – 12 Month Installment Plan",
+        "Agency Bill - Account Current"
+      ],
+      "snap_to_allowed": true,
+      "scenario_constant": true
     },
     {
       "id": "policy.monthly_due_day",
@@ -567,7 +609,27 @@
     {
       "id": "policy.business_description",
       "sheet": "Policy",
-      "header": "Business Description"
+      "header": "Business Description",
+      "allowed_values": [
+        "Contractors",
+        "Contractors (Excavation)",
+        "Contractors (Septic Install)",
+        "Contractors (Paving Operations)",
+        "Landscaper",
+        "Landscaper (Tree Removal)",
+        "Landscaper (Pruning)",
+        "Office",
+        "Manufacturer",
+        "Retail",
+        "Retail (With Delivery)",
+        "Restaurant",
+        "Restaurant (With Delivery)",
+        "Wholesale",
+        "Wholesale (With Delivery)",
+        "Livery",
+        "Trucking Operations"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "policy.insured_contact_name",
@@ -582,17 +644,36 @@
     {
       "id": "policy.auto_plus_endorsement",
       "sheet": "Policy",
-      "header": "Auto Plus Endorsement"
+      "header": "Auto Plus Endorsement",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true
     },
     {
       "id": "policy.account_credit",
       "sheet": "Policy",
-      "header": "Account Credit"
+      "header": "Account Credit",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "policy.related_policy",
       "sheet": "Policy",
-      "header": "Related Policy"
+      "header": "Related Policy",
+      "allowed_values": [
+        "BO",
+        "CPP",
+        "CF",
+        "TBD"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "policy.related_policy_2",
@@ -602,17 +683,35 @@
     {
       "id": "policy.non_owned_vehicle_coverage",
       "sheet": "Policy",
-      "header": "Non-Owned Vehicle Coverage?"
+      "header": "Non-Owned Vehicle Coverage?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "scenario_constant": true
     },
     {
       "id": "policy.hired_vehicle_coverage",
       "sheet": "Policy",
-      "header": "Hired Vehicle Coverage?"
+      "header": "Hired Vehicle Coverage?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "scenario_constant": true
     },
     {
       "id": "policy.drive_other_car_coverage",
       "sheet": "Policy",
-      "header": "Drive Other Car Coverage?"
+      "header": "Drive Other Car Coverage?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "scenario_constant": true
     },
     {
       "id": "policy.fleet_vehicles",
@@ -622,7 +721,13 @@
     {
       "id": "policy.nonown_prtnr",
       "sheet": "Policy",
-      "header": "NONOWN-PRTNR"
+      "header": "NONOWN-PRTNR",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "scenario_constant": true
     },
     {
       "id": "policy.endorsement_comments",
@@ -632,7 +737,19 @@
     {
       "id": "policy.cancel_reason",
       "sheet": "Policy",
-      "header": "Cancel Reason"
+      "header": "Cancel Reason",
+      "allowed_values": [
+        "Non Payment of premium",
+        "Underwriting reasons",
+        "Internal cancel transaction",
+        "Insured request",
+        "Vehicle sold",
+        "Rewritten with other company - 2A",
+        "Plate returned",
+        "Rewritten with Quincy Mutual",
+        "Cancel rewrite/add from cancel"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "policy.cancel_date_mmddyyyy",
@@ -647,17 +764,54 @@
     {
       "id": "policy.new_carrier",
       "sheet": "Policy",
-      "header": "New Carrier"
+      "header": "New Carrier",
+      "allowed_values": [
+        "Allstate",
+        "Amica",
+        "Arbella",
+        "Commerce/MAPFRE",
+        "GEICO",
+        "Hanover",
+        "Liberty",
+        "MetLife",
+        "Norfolk and Dedham",
+        "Plymouth Rock",
+        "Preferred Mutual",
+        "Premier",
+        "Progressive",
+        "Safety",
+        "Travelers/Standard Fire",
+        "USAA",
+        "Vermont Mutual",
+        "Unknown"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "policy.was_this_policy_retained_by_the_agency",
       "sheet": "Policy",
-      "header": "Was this policy retained by the agency?"
+      "header": "Was this policy retained by the agency?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "policy.cancel_method",
       "sheet": "Policy",
-      "header": "Cancel Method"
+      "header": "Cancel Method",
+      "allowed_values": [
+        "Pro rata",
+        "Short rate"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        1,
+        0
+      ]
     },
     {
       "id": "policy.reinstate_date_mmddyyyy",
@@ -680,6 +834,11 @@
       "header": "Cancel Reason(Notice)"
     },
     {
+      "id": "policy.anticipated_eff_date_mmddyyyy",
+      "sheet": "Policy",
+      "header": "Anticipated Eff Date(mmddyyyy)"
+    },
+    {
       "id": "driver.test_case",
       "sheet": "Driver",
       "header": "Test Case No"
@@ -692,7 +851,12 @@
     {
       "id": "driver.transaction",
       "sheet": "Driver",
-      "header": "Transaction"
+      "header": "Transaction",
+      "allowed_values": [
+        "Add",
+        "Edit",
+        "Delete"
+      ]
     },
     {
       "id": "driver.full_name",
@@ -742,12 +906,47 @@
     {
       "id": "driver.named_insured",
       "sheet": "Driver",
-      "header": "Named Insured"
+      "header": "Named Insured",
+      "allowed_values": [
+        "Primary",
+        "Secondary",
+        "None"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        0,
+        1,
+        1
+      ],
+      "scenario_constant": true
     },
     {
       "id": "driver.license_status",
       "sheet": "Driver",
-      "header": "License Status"
+      "header": "License Status",
+      "allowed_values": [
+        "Active",
+        "Cancelled",
+        "Denied",
+        "Expired",
+        "Revoked",
+        "Suspended",
+        "Out Of State",
+        "Not Active"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
     },
     {
       "id": "vehicle.test_case",
@@ -762,7 +961,12 @@
     {
       "id": "vehicle.transaction",
       "sheet": "Vehicle",
-      "header": "Transaction"
+      "header": "Transaction",
+      "allowed_values": [
+        "Add",
+        "Edit",
+        "Delete"
+      ]
     },
     {
       "id": "vehicle.vin",
@@ -803,27 +1007,128 @@
         "Truck",
         "Service/Utility Trailer"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "vehicle.use",
       "sheet": "Vehicle",
-      "header": "Use"
+      "header": "Use",
+      "allowed_values": [
+        "Service",
+        "Retail",
+        "Commercial",
+        "Extra Heavy"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "required_when": {
+        "ref": "vehicle.type",
+        "op": "eq",
+        "value": "Truck"
+      },
+      "weights": [
+        1,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "vehicle.trailer_use",
+      "sheet": "Vehicle",
+      "header": "Trailer Use",
+      "allowed_values": [
+        "Load >= 2,000 lbs.",
+        "Load < 2,000 lbs."
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "required_when": {
+        "ref": "vehicle.type",
+        "op": "eq",
+        "value": "Service/Utility Trailer"
+      }
     },
     {
       "id": "vehicle.size",
       "sheet": "Vehicle",
-      "header": "Size"
+      "header": "Size",
+      "allowed_values": [
+        "Light (0-10,000 lbs.)",
+        "Medium (10,001-20,000 lbs.)",
+        "Heavy (20,001-45,000 lbs.)",
+        "Extra Heavy (Over 45,000 lbs.)"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "required_when": {
+        "ref": "vehicle.type",
+        "op": "eq",
+        "value": "Truck"
+      }
     },
     {
       "id": "vehicle.radius",
       "sheet": "Vehicle",
-      "header": "Radius"
+      "header": "Radius",
+      "allowed_values": [
+        "Local (0 - 50 Miles)",
+        "Intermediate (51 to 200 Miles)"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "required_when": {
+        "ref": "vehicle.type",
+        "op": "in",
+        "value": [
+          "Truck",
+          "Service/Utility Trailer"
+        ]
+      }
     },
     {
       "id": "vehicle.secondary_class",
       "sheet": "Vehicle",
-      "header": "Secondary Class"
+      "header": "Secondary Class",
+      "allowed_values": [
+        "810",
+        "820",
+        "830",
+        "840",
+        "850",
+        "890",
+        "990",
+        "310",
+        "320",
+        "330",
+        "340",
+        "350",
+        "390",
+        "420",
+        "430",
+        "440",
+        "490",
+        "120",
+        "130",
+        "140",
+        "150",
+        "160",
+        "190",
+        "790",
+        "590",
+        "690"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "required_when": {
+        "ref": "vehicle.type",
+        "op": "in",
+        "value": [
+          "Truck",
+          "Service/Utility Trailer"
+        ]
+      }
     },
     {
       "id": "vehicle.reg_status",
@@ -839,12 +1144,39 @@
         "Revoked",
         "Suspended"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        42,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
     },
     {
       "id": "vehicle.cost_now",
       "sheet": "Vehicle",
-      "header": "Cost New"
+      "header": "Cost New",
+      "format": "plain_integer",
+      "allowed_values": [
+        50000,
+        50500,
+        51000,
+        51500,
+        52000,
+        52500,
+        53000,
+        53500,
+        54000,
+        54500,
+        55000
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "vehicle.street_address",
@@ -874,12 +1206,12 @@
         "25% Category IV + Category I",
         "30% Category IV + Category II",
         "35% Category IV + Category III",
-        "25% Category V",
         "28% Category V + Category I",
         "32% Category V + Category II",
         "36% Category V + Category III"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "vehicle.bodily_injury",
@@ -889,7 +1221,8 @@
         "No Coverage",
         "25/50"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "vehicle.optional_bl",
@@ -921,16 +1254,77 @@
         "500,000",
         "1,000,000"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        4,
+        4,
+        4
+      ],
+      "policy_level": true
     },
     {
       "id": "vehicle.properti_damage",
       "sheet": "Vehicle",
       "header": "Property Damage",
       "allowed_values": [
-        "Included"
+        "Included",
+        "30,000",
+        "35,000",
+        "50,000",
+        "75,000",
+        "100,000",
+        "150,000",
+        "200,000",
+        "250,000",
+        "300,000",
+        "350,000",
+        "400,000",
+        "500,000",
+        "750,000",
+        "1,000,000"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "policy_level": true
     },
     {
       "id": "vehicle.uninsured",
@@ -955,7 +1349,29 @@
         "500/1,000",
         "1,000/1,000"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "policy_level": true,
+      "at_most": "vehicle.optional_bl"
     },
     {
       "id": "vehicle.underinsured",
@@ -977,12 +1393,41 @@
         "500/500",
         "500/1,000"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "policy_level": true,
+      "at_most": "vehicle.uninsured"
     },
     {
       "id": "vehicle.pip_limit",
       "sheet": "Vehicle",
-      "header": "PIP Limit"
+      "header": "PIP Limit",
+      "allowed_values": [
+        "No Coverage",
+        "8,000"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        1,
+        4
+      ]
     },
     {
       "id": "vehicle.medical",
@@ -996,7 +1441,16 @@
         "20,000",
         "25,000"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        1,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
     },
     {
       "id": "vehicle.collision",
@@ -1004,9 +1458,6 @@
       "header": "Collision",
       "allowed_values": [
         "No Coverage",
-        "200",
-        "250",
-        "300",
         "500",
         "1,000",
         "2,000",
@@ -1014,7 +1465,17 @@
         "4,000",
         "5,000"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
     },
     {
       "id": "vehicle.waiver",
@@ -1024,7 +1485,8 @@
         "Yes",
         "No"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "vehicle.lcl",
@@ -1045,7 +1507,18 @@
         "4,000",
         "5,000"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        1,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
     },
     {
       "id": "vehicle.full_glass",
@@ -1055,7 +1528,8 @@
         "Yes",
         "No"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "vehicle.rental",
@@ -1066,7 +1540,13 @@
         "$30/30 days",
         "$50/30 days"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        0,
+        1,
+        1
+      ]
     },
     {
       "id": "vehicle.towing",
@@ -1077,12 +1557,13 @@
         "50",
         "100"
       ],
-      "snap_to_allowed": true
-    },
-    {
-      "id": "vehicle.auto_plus",
-      "sheet": "Vehicle",
-      "header": "Auto Plus"
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        0,
+        1,
+        1
+      ]
     },
     {
       "id": "vehicle.auto_loan_lease",
@@ -1092,7 +1573,8 @@
         "Yes",
         "No"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "vehicle.loss_payee_transaction",
@@ -1102,32 +1584,68 @@
     {
       "id": "vehicle.loss_payee_type",
       "sheet": "Vehicle",
-      "header": "Loss Payee Type"
+      "header": "Loss Payee Type",
+      "allowed_values": [
+        "Loss Payee",
+        "Lessor - Leased Vehicle"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "required_when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      }
     },
     {
       "id": "vehicle.loss_payee_name",
       "sheet": "Vehicle",
-      "header": "Loss Payee Name"
+      "header": "Loss Payee Name",
+      "required_when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      }
     },
     {
       "id": "vehicle.address",
       "sheet": "Vehicle",
-      "header": "Loss Payee Address"
+      "header": "Loss Payee Address",
+      "required_when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      }
     },
     {
       "id": "vehicle.city",
       "sheet": "Vehicle",
-      "header": "Loss Payee City"
+      "header": "Loss Payee City",
+      "required_when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      }
     },
     {
       "id": "vehicle.state",
       "sheet": "Vehicle",
-      "header": "Loss Payee State"
+      "header": "Loss Payee State",
+      "required_when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      }
     },
     {
       "id": "vehicle.zip_2",
       "sheet": "Vehicle",
-      "header": "Loss Payee Zip"
+      "header": "Loss Payee Zip",
+      "required_when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      }
     },
     {
       "id": "vehicle.loss_payee_2_transaction",
@@ -1137,7 +1655,19 @@
     {
       "id": "vehicle.loss_payee_2_type",
       "sheet": "Vehicle",
-      "header": "Loss Payee 2 Type"
+      "header": "Loss Payee 2 Type",
+      "allowed_values": [
+        "",
+        "Loss Payee",
+        "Lessor - Leased Vehicle"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        2,
+        1,
+        1
+      ]
     },
     {
       "id": "vehicle.loss_payee_2_name",
@@ -1190,34 +1720,73 @@
       "header": "Registration State"
     },
     {
-      "id": "vehicle.business_description",
-      "sheet": "Vehicle",
-      "header": "Business Description"
-    },
-    {
-      "id": "vehicle.business_type",
-      "sheet": "Vehicle",
-      "header": "Business Type"
-    },
-    {
       "id": "vehicle.freeform_vehicle_transaction",
       "sheet": "Vehicle",
-      "header": "FreeForm Vehicle Transaction"
+      "header": "FreeForm Vehicle Transaction",
+      "allowed_values": [
+        "Yes"
+      ],
+      "required_when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": false
+      }
     },
     {
       "id": "vehicle.freeform_type",
       "sheet": "Vehicle",
-      "header": "FreeForm Type"
+      "header": "FreeForm Type",
+      "allowed_values": [
+        "",
+        "Funeral Directors – Limousines",
+        "Funeral Directors – Hearses and Flower Cars",
+        "Special or Mobile Equipment – Capable of moving on own power",
+        "Special or Mobile Equipment – Not capable of moving on own power",
+        "Mobile Home – Trailer Equipped as Living Quarters"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "vehicle.freeform_street_address",
       "sheet": "Vehicle",
-      "header": "FreeForm Street Address"
+      "header": "FreeForm Street Address",
+      "required_when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": false
+      }
     },
     {
       "id": "vehicle.freeform_auto_plus",
       "sheet": "Vehicle",
-      "header": "FreeForm Auto Plus"
+      "header": "FreeForm Auto Plus",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "required_when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": false
+      }
+    },
+    {
+      "id": "vehicle.freeform_rental",
+      "sheet": "Vehicle",
+      "header": "FreeForm Rental",
+      "allowed_values": [
+        "No Coverage",
+        "$30/30 days",
+        "$50/30 days"
+      ],
+      "snap_to_allowed": true,
+      "required_when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": false
+      }
     },
     {
       "id": "vehicle.delete_loss_payee",
@@ -1242,52 +1811,179 @@
     {
       "id": "drive_other_car.transaction",
       "sheet": "Drive Other Car",
-      "header": "Transaction"
-    },
-    {
-      "id": "drive_other_car.bodily_injury",
-      "sheet": "Drive Other Car",
-      "header": "Bodily Injury"
-    },
-    {
-      "id": "drive_other_car.optional_bl",
-      "sheet": "Drive Other Car",
-      "header": "Optional Bl"
-    },
-    {
-      "id": "drive_other_car.property_damage",
-      "sheet": "Drive Other Car",
-      "header": "Property Damage"
-    },
-    {
-      "id": "drive_other_car.medical",
-      "sheet": "Drive Other Car",
-      "header": "Medical"
-    },
-    {
-      "id": "drive_other_car.uninsured",
-      "sheet": "Drive Other Car",
-      "header": "Uninsured"
+      "header": "Transaction",
+      "allowed_values": [
+        "Add",
+        "Edit",
+        "Delete"
+      ]
     },
     {
       "id": "drive_other_car.collision",
       "sheet": "Drive Other Car",
-      "header": "Collision"
+      "header": "Collision",
+      "allowed_values": [
+        "No Coverage",
+        "500"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true,
+      "required_when": {
+        "ref": "policy.drive_other_car_coverage",
+        "op": "eq",
+        "value": "Yes"
+      }
     },
     {
       "id": "drive_other_car.comprehensive",
       "sheet": "Drive Other Car",
-      "header": "Comprehensive"
+      "header": "Comprehensive",
+      "allowed_values": [
+        "No Coverage",
+        "500"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true,
+      "required_when": {
+        "ref": "policy.drive_other_car_coverage",
+        "op": "eq",
+        "value": "Yes"
+      }
     },
     {
       "id": "drive_other_car.of_individuals",
       "sheet": "Drive Other Car",
-      "header": "# of Individuals"
+      "header": "# of Individuals",
+      "allowed_values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47",
+        "48",
+        "49",
+        "50",
+        "51",
+        "52",
+        "53",
+        "54",
+        "55",
+        "56",
+        "57",
+        "58",
+        "59",
+        "60",
+        "61",
+        "62",
+        "63",
+        "64",
+        "65",
+        "66",
+        "67",
+        "68",
+        "69",
+        "70",
+        "71",
+        "72",
+        "73",
+        "74",
+        "75",
+        "76",
+        "77",
+        "78",
+        "79",
+        "80",
+        "81",
+        "82",
+        "83",
+        "84",
+        "85",
+        "86",
+        "87",
+        "88",
+        "89",
+        "90",
+        "91",
+        "92",
+        "93",
+        "94",
+        "95",
+        "96",
+        "97",
+        "98",
+        "99"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "required_when": {
+        "all": [
+          {
+            "ref": "policy.drive_other_car_coverage",
+            "op": "eq",
+            "value": "Yes"
+          },
+          {
+            "ref": "drive_other_car.transaction",
+            "op": "eq",
+            "value": "Add"
+          }
+        ]
+      }
     },
     {
       "id": "drive_other_car.listed_drivers",
       "sheet": "Drive Other Car",
-      "header": "Listed Drivers"
+      "header": "Listed Drivers",
+      "list_count": {
+        "separator": "; ",
+        "min": 2,
+        "max": 10,
+        "max_from": "drive_other_car.of_individuals"
+      }
     },
     {
       "id": "hired_vehicle_coverage.test_case",
@@ -1302,32 +1998,30 @@
     {
       "id": "hired_vehicle_coverage.transaction",
       "sheet": "Hired Vehicle Coverage",
-      "header": "Transaction"
-    },
-    {
-      "id": "hired_vehicle_coverage.bodily_injury",
-      "sheet": "Hired Vehicle Coverage",
-      "header": "Bodily Injury"
-    },
-    {
-      "id": "hired_vehicle_coverage.optional_bl",
-      "sheet": "Hired Vehicle Coverage",
-      "header": "Optional Bl"
-    },
-    {
-      "id": "hired_vehicle_coverage.property_damage",
-      "sheet": "Hired Vehicle Coverage",
-      "header": "Property Damage"
+      "header": "Transaction",
+      "allowed_values": [
+        "Add",
+        "Edit",
+        "Delete"
+      ]
     },
     {
       "id": "hired_vehicle_coverage.excess_hired_if_any",
       "sheet": "Hired Vehicle Coverage",
-      "header": "Excess Hired (If Any)"
-    },
-    {
-      "id": "hired_vehicle_coverage.auto_loan_lease",
-      "sheet": "Hired Vehicle Coverage",
-      "header": "Auto Loan/Lease"
+      "header": "Excess Hired (If Any)",
+      "format": "plain_integer",
+      "allowed_values": [
+        1000,
+        1500,
+        2000,
+        2500,
+        3000,
+        3500,
+        4000,
+        4500
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "hired_vehicle_coverage.loss_payee_transaction",
@@ -1337,7 +2031,13 @@
     {
       "id": "hired_vehicle_coverage.loss_payee_type",
       "sheet": "Hired Vehicle Coverage",
-      "header": "Loss Payee Type"
+      "header": "Loss Payee Type",
+      "allowed_values": [
+        "Loss Payee",
+        "Lessor - Leased Vehicle"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "hired_vehicle_coverage.loss_payee_name",
@@ -1372,7 +2072,19 @@
     {
       "id": "hired_vehicle_coverage.loss_payee_2_type",
       "sheet": "Hired Vehicle Coverage",
-      "header": "Loss Payee 2 Type"
+      "header": "Loss Payee 2 Type",
+      "allowed_values": [
+        "",
+        "Loss Payee",
+        "Lessor - Leased Vehicle"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        2,
+        1,
+        1
+      ]
     },
     {
       "id": "hired_vehicle_coverage.loss_payee_2_name",
@@ -1422,42 +2134,73 @@
     {
       "id": "non_owned_vehicle.transaction",
       "sheet": "Non Owned Vehicle",
-      "header": "Transaction"
-    },
-    {
-      "id": "non_owned_vehicle.bodily_injury",
-      "sheet": "Non Owned Vehicle",
-      "header": "Bodily Injury"
-    },
-    {
-      "id": "non_owned_vehicle.optional_bl",
-      "sheet": "Non Owned Vehicle",
-      "header": "Optional Bl"
-    },
-    {
-      "id": "non_owned_vehicle.property_damage",
-      "sheet": "Non Owned Vehicle",
-      "header": "Property Damage"
+      "header": "Transaction",
+      "allowed_values": [
+        "Add",
+        "Edit",
+        "Delete"
+      ]
     },
     {
       "id": "non_owned_vehicle.of_employees_if_any",
       "sheet": "Non Owned Vehicle",
-      "header": "# of Employees (If Any)"
+      "header": "# of Employees (If Any)",
+      "format": "plain_integer",
+      "allowed_values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "non_owned_vehicle.of_partners_if_any",
       "sheet": "Non Owned Vehicle",
-      "header": "# of Partners (If Any)"
+      "header": "# of Partners (If Any)",
+      "format": "plain_integer",
+      "allowed_values": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "non_owned_vehicle.employees_as_addl_insureds",
       "sheet": "Non Owned Vehicle",
-      "header": "Employees as Addl Insureds?"
-    },
-    {
-      "id": "non_owned_vehicle.auto_loan_lease",
-      "sheet": "Non Owned Vehicle",
-      "header": "Auto Loan/Lease"
+      "header": "Employees as Addl Insureds?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "non_owned_vehicle.loss_payee_transaction",
@@ -1467,7 +2210,13 @@
     {
       "id": "non_owned_vehicle.loss_payee_type",
       "sheet": "Non Owned Vehicle",
-      "header": "Loss Payee Type"
+      "header": "Loss Payee Type",
+      "allowed_values": [
+        "Loss Payee",
+        "Lessor - Leased Vehicle"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "non_owned_vehicle.loss_payee_name",
@@ -1502,7 +2251,19 @@
     {
       "id": "non_owned_vehicle.loss_payee_2_type",
       "sheet": "Non Owned Vehicle",
-      "header": "Loss Payee 2 Type"
+      "header": "Loss Payee 2 Type",
+      "allowed_values": [
+        "",
+        "Loss Payee",
+        "Lessor - Leased Vehicle"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        2,
+        1,
+        1
+      ]
     },
     {
       "id": "non_owned_vehicle.loss_payee_2_name",
@@ -1552,37 +2313,34 @@
     {
       "id": "nonown_prtnr.transaction",
       "sheet": "NONOWN-PRTNR",
-      "header": "Transaction"
-    },
-    {
-      "id": "nonown_prtnr.bodily_injury",
-      "sheet": "NONOWN-PRTNR",
-      "header": "Bodily Injury"
-    },
-    {
-      "id": "nonown_prtnr.optional_bl",
-      "sheet": "NONOWN-PRTNR",
-      "header": "Optional Bl"
-    },
-    {
-      "id": "nonown_prtnr.property_damage",
-      "sheet": "NONOWN-PRTNR",
-      "header": "Property Damage"
+      "header": "Transaction",
+      "allowed_values": [
+        "Add",
+        "Edit",
+        "Delete"
+      ]
     },
     {
       "id": "nonown_prtnr.of_employees_if_any",
       "sheet": "NONOWN-PRTNR",
-      "header": "# of Employees (If Any)"
+      "header": "# of Employees (If Any)",
+      "format": "plain_integer"
     },
     {
       "id": "nonown_prtnr.of_partners_if_any",
       "sheet": "NONOWN-PRTNR",
-      "header": "# of Partners (If Any)"
+      "header": "# of Partners (If Any)",
+      "format": "plain_integer"
     },
     {
       "id": "nonown_prtnr.employees_as_addl_insureds",
       "sheet": "NONOWN-PRTNR",
-      "header": "Employees as Addl Insureds?"
+      "header": "Employees as Addl Insureds?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "nonown_prtnr.auto_loan_lease",
@@ -1672,7 +2430,7 @@
     {
       "id": "nonown_prtnr.delete_coverage",
       "sheet": "NONOWN-PRTNR",
-      "header": "Delete Coverage "
+      "header": "Delete Coverage"
     },
     {
       "id": "underwriter_questionaire.test_case_no",
@@ -1687,127 +2445,264 @@
     {
       "id": "underwriter_questionaire.does_insured_have_valid_fein_fid",
       "sheet": "Underwriter Questionaire",
-      "header": "Does Insured have valid FEIN/FID#?"
+      "header": "Does Insured have valid FEIN/FID#?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.are_there_any_icc_or_puc_filings_required",
       "sheet": "Underwriter Questionaire",
-      "header": "Are there any ICC or PUC filings required?"
+      "header": "Are there any ICC or PUC filings required?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.do_operations_involve_transportation_of_hazardous_materials",
       "sheet": "Underwriter Questionaire",
-      "header": "Do operations involve transportation of hazardous materials?"
+      "header": "Do operations involve transportation of hazardous materials?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.is_any_snowplowing_snow_removal_done_for_a_fee",
       "sheet": "Underwriter Questionaire",
-      "header": "Is any snowplowing/snow removal done for a fee?"
+      "header": "Is any snowplowing/snow removal done for a fee?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true
     },
     {
       "id": "underwriter_questionaire.town_state_municipalities_big_box_stores",
       "sheet": "Underwriter Questionaire",
-      "header": "Town, State, Municipalities, Big box stores"
+      "header": "Town, State, Municipalities, Big box stores",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.residential",
       "sheet": "Underwriter Questionaire",
-      "header": "Residential "
+      "header": "Residential ",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true
     },
     {
       "id": "underwriter_questionaire.other",
       "sheet": "Underwriter Questionaire",
-      "header": "Other"
+      "header": "Other",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true
     },
     {
       "id": "underwriter_questionaire.any_exposure_to_flammables_explosives_or_chemicals",
       "sheet": "Underwriter Questionaire",
-      "header": "Any exposure to flammables, explosives, or chemicals?"
+      "header": "Any exposure to flammables, explosives, or chemicals?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.any_policy_or_coverage_declined_cancelled_or_non_renewed_during_the_prior_3_years",
       "sheet": "Underwriter Questionaire",
-      "header": "Any policy or coverage declined, cancelled, or non-renewed during the prior 3 years?"
+      "header": "Any policy or coverage declined, cancelled, or non-renewed during the prior 3 years?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.explain",
       "sheet": "Underwriter Questionaire",
-      "header": "Question 2 Explain"
+      "header": "Question 2 Explain",
+      "explains": "underwriter_questionaire.any_policy_or_coverage_declined_cancelled_or_non_renewed_during_the_prior_3_years"
     },
     {
       "id": "underwriter_questionaire.does_the_insured_provide_delivery_service",
       "sheet": "Underwriter Questionaire",
-      "header": "Does the insured provide delivery service?"
+      "header": "Does the insured provide delivery service?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.explain_2",
       "sheet": "Underwriter Questionaire",
-      "header": "Does the insured provide delivery service?Explain"
+      "header": "Does the insured provide delivery service?Explain",
+      "explains": "underwriter_questionaire.does_the_insured_provide_delivery_service"
     },
     {
       "id": "underwriter_questionaire.are_any_deliveries_subject_to_time_constraints",
       "sheet": "Underwriter Questionaire",
-      "header": "Are any deliveries subject to time constraints?"
+      "header": "Are any deliveries subject to time constraints?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.explain_3",
       "sheet": "Underwriter Questionaire",
-      "header": "Are any deliveries subject to time constraints?Explain"
+      "header": "Are any deliveries subject to time constraints?Explain",
+      "explains": "underwriter_questionaire.are_any_deliveries_subject_to_time_constraints"
     },
     {
       "id": "underwriter_questionaire.do_employees_use_their_personal_autos_to_perform_any_delivery_services",
       "sheet": "Underwriter Questionaire",
-      "header": "Do employees use their personal autos to perform any delivery services?"
+      "header": "Do employees use their personal autos to perform any delivery services?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.explain_4",
       "sheet": "Underwriter Questionaire",
-      "header": "Do employees use their personal autos to perform any delivery services?Explain"
+      "header": "Do employees use their personal autos to perform any delivery services?Explain",
+      "explains": "underwriter_questionaire.do_employees_use_their_personal_autos_to_perform_any_delivery_services"
     },
     {
       "id": "underwriter_questionaire.are_any_vehicles_used_by_family_members_not_employed_in_the_business",
       "sheet": "Underwriter Questionaire",
-      "header": "Are any vehicles used by family members, NOT employed in the business?"
+      "header": "Are any vehicles used by family members, NOT employed in the business?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "underwriter_questionaire.prior_coverage",
       "sheet": "Underwriter Questionaire",
-      "header": "Prior Coverage"
+      "header": "Prior Coverage",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "scenario_constant": true
     },
     {
       "id": "underwriter_questionaire.carrier",
       "sheet": "Underwriter Questionaire",
-      "header": "Carrier"
+      "header": "Carrier",
+      "scenario_constant": true
     },
     {
       "id": "underwriter_questionaire.policy_number",
       "sheet": "Underwriter Questionaire",
-      "header": "Policy Number"
+      "header": "Policy Number",
+      "pattern": "[1-9]\\d{7}"
     },
     {
       "id": "underwriter_questionaire.expiration_date",
       "sheet": "Underwriter Questionaire",
-      "header": "Expiration Date"
+      "header": "Expiration Date",
+      "format": "mmddyyyy",
+      "scenario_constant": true
     },
     {
       "id": "underwriter_questionaire.expiring_premium",
       "sheet": "Underwriter Questionaire",
-      "header": "Expiring Premium"
+      "header": "Expiring Premium",
+      "scenario_constant": true
     },
     {
       "id": "underwriter_questionaire.agent_remarks_1",
       "sheet": "Underwriter Questionaire",
-      "header": "Agent Remarks 1"
+      "header": "Agent Remarks 1",
+      "max_words": 2
     },
     {
       "id": "underwriter_questionaire.agent_remarks_2",
       "sheet": "Underwriter Questionaire",
-      "header": "Agent Remarks 2"
+      "header": "Agent Remarks 2",
+      "max_words": 2
     },
     {
       "id": "underwriter_questionaire.agent_remarks_3",
       "sheet": "Underwriter Questionaire",
-      "header": "Agent Remarks 3"
+      "header": "Agent Remarks 3",
+      "max_words": 2
+    },
+    {
+      "id": "underwriter_questionaire.is_a_formal_safety_program_in_operation",
+      "sheet": "Underwriter Questionaire",
+      "header": "Is a formal safety program in operation?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true
+    },
+    {
+      "id": "underwriter_questionaire.do_over_50_of_the_employees_use_their_autos_in_the_business",
+      "sheet": "Underwriter Questionaire",
+      "header": "Do over 50% of the employees use their autos in the business?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true
+    },
+    {
+      "id": "underwriter_questionaire.is_there_a_vehicle_maintenance_program_in_operation",
+      "sheet": "Underwriter Questionaire",
+      "header": "Is there a vehicle maintenance program in operation?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true
+    },
+    {
+      "id": "underwriter_questionaire.does_the_applicant_obtain_mvr_verifications",
+      "sheet": "Underwriter Questionaire",
+      "header": "Does the applicant obtain MVR verifications?",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "scenario_constant": true
     },
     {
       "id": "company_information.test_case",
@@ -1822,167 +2717,474 @@
     {
       "id": "company_information.transaction",
       "sheet": "Company Information",
-      "header": "Transaction"
+      "header": "Transaction",
+      "allowed_values": [
+        "Add",
+        "Edit",
+        "Delete"
+      ]
     },
     {
       "id": "company_information.car_id_code",
       "sheet": "Company Information",
-      "header": "CAR ID Code"
+      "header": "CAR ID Code",
+      "allowed_values": [
+        "0 - Voluntary Retained"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "company_information.send_ipm",
       "sheet": "Company Information",
-      "header": "Send IPM"
+      "header": "Send IPM",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "company_information.new_business_add_date",
       "sheet": "Company Information",
-      "header": "New Business Add Date"
+      "header": "New Business Add Date",
+      "format": "mmddyyyy"
     },
     {
       "id": "company_information.send_mrb",
       "sheet": "Company Information",
-      "header": "Send MRB"
+      "header": "Send MRB",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true
     },
     {
       "id": "company_information.declaration_print_option",
       "sheet": "Company Information",
-      "header": "Declaration Print Option"
+      "header": "Declaration Print Option",
+      "allowed_values": [
+        "DO NOT Print",
+        "Print the Declaration and Forms",
+        "Print Only the Declaration (No forms)"
+      ],
+      "snap_to_allowed": true,
+      "randomize": true,
+      "weights": [
+        18,
+        1,
+        1
+      ]
     },
     {
       "id": "company_information.non_renewal_flag",
       "sheet": "Company Information",
-      "header": "Non-Renewal Flag"
+      "header": "Non-Renewal Flag",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "company_information.non_renew_reason",
       "sheet": "Company Information",
-      "header": "Non-Renew Reason"
+      "header": "Non-Renew Reason",
+      "allowed_values": [
+        "03 - INS REQ, NO PRINT",
+        "13 - CO REQ UNDERWRITING",
+        "31 - CO REQ UNDERWRITING TO AGT",
+        "35 - CO REQ MAIP 3RD YEAR",
+        "89 - CO REQ, AGT TERMINATED TO AGT",
+        "98 - CO REQ, AGT TERMINATED"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "company_information.print_non_renewal_notice",
       "sheet": "Company Information",
-      "header": "Print Non-Renewal Notice"
+      "header": "Print Non-Renewal Notice",
+      "allowed_values": [
+        "Yes",
+        "No"
+      ],
+      "snap_to_allowed": true
     },
     {
-      "id": "premium_screen.test_case_no",
-      "sheet": "Premium screen",
+      "id": "irpm_worksheet.test_case_no",
+      "sheet": "IRPM Worksheet",
       "header": "Test Case No"
     },
     {
-      "id": "premium_screen.transactions",
-      "sheet": "Premium screen",
+      "id": "irpm_worksheet.transactions",
+      "sheet": "IRPM Worksheet",
       "header": "Transactions"
     },
     {
-      "id": "premium_screen.transaction",
-      "sheet": "Premium screen",
-      "header": "Transaction"
+      "id": "irpm_worksheet.irpm_transaction",
+      "sheet": "IRPM Worksheet",
+      "header": "IRPM Transaction"
     },
     {
-      "id": "premium_screen.year",
-      "sheet": "Premium screen",
-      "header": "Year"
-    },
-    {
-      "id": "premium_screen.make_model",
-      "sheet": "Premium screen",
-      "header": "Make/Model"
-    },
-    {
-      "id": "premium_screen.style",
-      "sheet": "Premium screen",
-      "header": "Style"
-    },
-    {
-      "id": "premium_screen.bodily_injury",
-      "sheet": "Premium screen",
-      "header": "Bodily Injury"
-    },
-    {
-      "id": "premium_screen.optional_bodily_injury",
-      "sheet": "Premium screen",
-      "header": "Optional Bodily Injury"
-    },
-    {
-      "id": "premium_screen.property_damage",
-      "sheet": "Premium screen",
-      "header": "Property Damage"
-    },
-    {
-      "id": "premium_screen.uninsured_motorists",
-      "sheet": "Premium screen",
-      "header": "Uninsured Motorists"
-    },
-    {
-      "id": "premium_screen.underinsured_motorists",
-      "sheet": "Premium screen",
-      "header": "Underinsured Motorists"
-    },
-    {
-      "id": "premium_screen.pip_limit_ded_type",
-      "sheet": "Premium screen",
-      "header": "PIP Limit/Ded/Type"
-    },
-    {
-      "id": "premium_screen.medical_payments",
-      "sheet": "Premium screen",
-      "header": "Medical Payments"
-    },
-    {
-      "id": "premium_screen.collision",
-      "sheet": "Premium screen",
-      "header": "Collision"
-    },
-    {
-      "id": "premium_screen.waiver",
-      "sheet": "Premium screen",
-      "header": "Waiver"
-    },
-    {
-      "id": "premium_screen.lcl",
-      "sheet": "Premium screen",
-      "header": "LCL"
-    },
-    {
-      "id": "premium_screen.comprehensive",
-      "sheet": "Premium screen",
-      "header": "Comprehensive"
-    },
-    {
-      "id": "premium_screen.full_glass",
-      "sheet": "Premium screen",
-      "header": "Full Glass"
-    },
-    {
-      "id": "premium_screen.rental",
-      "sheet": "Premium screen",
-      "header": "Rental"
-    },
-    {
-      "id": "premium_screen.towing",
-      "sheet": "Premium screen",
-      "header": "Towing"
-    },
-    {
-      "id": "premium_screen.auto_plus_endorsement",
-      "sheet": "Premium screen",
-      "header": "Auto Plus Endorsement"
-    },
-    {
-      "id": "premium_screen.audio_visual_data_tapes",
-      "sheet": "Premium screen",
-      "header": "Audio, Visual Data/Tapes"
-    },
-    {
-      "id": "premium_screen.liability_irpm_adjustment",
-      "sheet": "Premium screen",
+      "id": "irpm_worksheet.liability_irpm_adjustment",
+      "sheet": "IRPM Worksheet",
       "header": "Liability IRPM Adjustment"
     },
     {
-      "id": "premium_screen.physical_damage_irpm_adjustment",
-      "sheet": "Premium screen",
+      "id": "irpm_worksheet.physical_damage_irpm_adjustment",
+      "sheet": "IRPM Worksheet",
       "header": "Physical Damage IRPM Adjustment"
+    },
+    {
+      "id": "irpm_worksheet.lc_safety_organization_credit",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Safety Organization Credit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ],
+      "snap_to_allowed": true
+    },
+    {
+      "id": "irpm_worksheet.lc_safety_organization_debit",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Safety Organization Debit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ]
+    },
+    {
+      "id": "irpm_worksheet.lc_safety_organization_justification",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Safety Organization Justification",
+      "max_length": 35
+    },
+    {
+      "id": "irpm_worksheet.lc_management_credit",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Management Credit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ],
+      "snap_to_allowed": true
+    },
+    {
+      "id": "irpm_worksheet.lc_management_debit",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Management Debit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ]
+    },
+    {
+      "id": "irpm_worksheet.lc_management_justification",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Management Justification",
+      "max_length": 35
+    },
+    {
+      "id": "irpm_worksheet.lc_equipment_credit",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Equipment Credit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ],
+      "snap_to_allowed": true
+    },
+    {
+      "id": "irpm_worksheet.lc_equipment_debit",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Equipment Debit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ]
+    },
+    {
+      "id": "irpm_worksheet.lc_equipment_justification",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Equipment Justification",
+      "max_length": 35
+    },
+    {
+      "id": "irpm_worksheet.lc_employees_credit",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Employees Credit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ],
+      "snap_to_allowed": true
+    },
+    {
+      "id": "irpm_worksheet.lc_employees_debit",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Employees Debit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ]
+    },
+    {
+      "id": "irpm_worksheet.lc_employees_justification",
+      "sheet": "IRPM Worksheet",
+      "header": "LC Employees Justification",
+      "max_length": 35
+    },
+    {
+      "id": "irpm_worksheet.pd_safety_organization_credit",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Safety Organization Credit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ],
+      "snap_to_allowed": true
+    },
+    {
+      "id": "irpm_worksheet.pd_safety_organization_debit",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Safety Organization Debit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ]
+    },
+    {
+      "id": "irpm_worksheet.pd_safety_organization_justification",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Safety Organization Justification",
+      "max_length": 35
+    },
+    {
+      "id": "irpm_worksheet.pd_management_credit",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Management Credit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ],
+      "snap_to_allowed": true
+    },
+    {
+      "id": "irpm_worksheet.pd_management_debit",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Management Debit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ]
+    },
+    {
+      "id": "irpm_worksheet.pd_management_justification",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Management Justification",
+      "max_length": 35
+    },
+    {
+      "id": "irpm_worksheet.pd_equipment_credit",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Equipment Credit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ],
+      "snap_to_allowed": true
+    },
+    {
+      "id": "irpm_worksheet.pd_equipment_debit",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Equipment Debit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ]
+    },
+    {
+      "id": "irpm_worksheet.pd_equipment_justification",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Equipment Justification",
+      "max_length": 35
+    },
+    {
+      "id": "irpm_worksheet.pd_employees_credit",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Employees Credit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ],
+      "snap_to_allowed": true
+    },
+    {
+      "id": "irpm_worksheet.pd_employees_debit",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Employees Debit",
+      "allowed_values": [
+        "1%",
+        "2%",
+        "3%",
+        "4%",
+        "5%",
+        "6%",
+        "7%",
+        "8%",
+        "9%",
+        "10%"
+      ]
+    },
+    {
+      "id": "irpm_worksheet.pd_employees_justification",
+      "sheet": "IRPM Worksheet",
+      "header": "PD Employees Justification",
+      "max_length": 35
+    },
+    {
+      "id": "irpm_worksheet.based_on_review_of_information_contained_in",
+      "sheet": "IRPM Worksheet",
+      "header": "Based on review of information contained in",
+      "allowed_values": [
+        "Inspection Report",
+        "Producer or Insured Information",
+        "Underwriting File",
+        "Other"
+      ],
+      "snap_to_allowed": true
+    },
+    {
+      "id": "irpm_worksheet.i_judge_this_risk_to_be",
+      "sheet": "IRPM Worksheet",
+      "header": "I judge this risk to be",
+      "allowed_values": [
+        "Above underwriting standards, credit applied",
+        "Below standard risk characteristic, debit applied"
+      ],
+      "snap_to_allowed": true
     },
     {
       "id": "hired_vehicle.test_case",
@@ -2178,17 +3380,61 @@
   "structure": {
     "transaction_paths": [
       [
+        "Issue From Quote",
         "New Business",
         "Endorsement",
         "Cancellation",
         "Reinstatement"
       ],
       [
+        "Issue From Quote",
         "New Business",
         "Endorsement",
         "Cancellation",
         "Add From Cancel"
+      ],
+      [
+        "Issue From Quote",
+        "New Business",
+        "Endorsement",
+        "Endorsement",
+        "Retroactive"
+      ],
+      [
+        "Issue From Quote",
+        "New Business",
+        "Endorsement",
+        "Endorsement",
+        "Endorsement"
+      ],
+      [
+        "Issue From Quote",
+        "New Business",
+        "Endorsement",
+        "Endorsement",
+        "Endorsement",
+        "Retroactive"
+      ],
+      [
+        "Issue From Quote",
+        "New Business",
+        "Endorsement",
+        "Endorsement",
+        "Retroactive",
+        "Endorsement"
       ]
+    ],
+    "path_cycle": [
+      0,
+      2,
+      3,
+      1,
+      4,
+      3,
+      0,
+      5,
+      3,
+      1
     ],
     "transaction_sheets": [
       "Policy",
@@ -2198,7 +3444,8 @@
       "Non Owned Vehicle",
       "NONOWN-PRTNR",
       "Underwriter Questionaire",
-      "Company Information"
+      "Company Information",
+      "IRPM Worksheet"
     ],
     "scenario_sheets": [
       "Hired Vehicle",
@@ -2207,12 +3454,173 @@
     ],
     "detail_sheets": [
       "Driver",
-      "Vehicle",
-      "Premium screen"
+      "Vehicle"
     ],
-    "detail_count_from": {
-      "Premium screen": "Vehicle"
-    }
+    "detail_count_from": {},
+    "detail_changes": {
+      "transactions": [
+        "Endorsement",
+        "Add From Cancel"
+      ],
+      "rotation": [
+        "add",
+        "edit",
+        "delete"
+      ],
+      "sheets": {
+        "Driver": {
+          "action": "driver.transaction",
+          "transaction_type": "driver.transaction_type"
+        },
+        "Vehicle": {
+          "action": "vehicle.transaction",
+          "transaction_type": "vehicle.transaction_type",
+          "edit": {
+            "vehicle.collision": [
+              "500",
+              "1,000"
+            ],
+            "vehicle.comprehensive": [
+              "500",
+              "1,000"
+            ]
+          }
+        }
+      }
+    },
+    "coverage_changes": {
+      "transaction": "Endorsement",
+      "transaction_type": "policy.transaction_type",
+      "sheets": {
+        "Drive Other Car": {
+          "flag": "policy.drive_other_car_coverage",
+          "action": "drive_other_car.transaction",
+          "cycle": [
+            "edit",
+            "none",
+            "delete",
+            "none",
+            "none"
+          ],
+          "edit": {
+            "drive_other_car.collision": [
+              "No Coverage",
+              "500"
+            ],
+            "drive_other_car.comprehensive": [
+              "No Coverage",
+              "500"
+            ]
+          }
+        },
+        "Hired Vehicle Coverage": {
+          "flag": "policy.hired_vehicle_coverage",
+          "action": "hired_vehicle_coverage.transaction",
+          "cycle": [
+            "none",
+            "edit",
+            "none",
+            "delete",
+            "none"
+          ],
+          "edit": {
+            "hired_vehicle_coverage.excess_hired_if_any": [
+              1000,
+              1500,
+              2000,
+              2500,
+              3000,
+              3500,
+              4000,
+              4500
+            ]
+          }
+        },
+        "Non Owned Vehicle": {
+          "flag": "policy.non_owned_vehicle_coverage",
+          "action": "non_owned_vehicle.transaction",
+          "cycle": [
+            "none",
+            "none",
+            "edit",
+            "none",
+            "delete"
+          ],
+          "edit": {
+            "non_owned_vehicle.of_employees_if_any": [
+              5,
+              10,
+              15,
+              20,
+              25
+            ]
+          }
+        },
+        "NONOWN-PRTNR": {
+          "flag": "policy.nonown_prtnr",
+          "action": "nonown_prtnr.transaction",
+          "follows": "Non Owned Vehicle",
+          "delete_marker": "nonown_prtnr.delete_coverage"
+        }
+      }
+    },
+    "part_deletes": [
+      {
+        "sheet": "Vehicle",
+        "transaction": "Endorsement",
+        "transaction_type": "vehicle.transaction_type",
+        "cycle": [
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false,
+          true,
+          false,
+          false
+        ],
+        "parts": [
+          {
+            "filled": "vehicle.loss_payee_2_type",
+            "marker": "vehicle.delete_loss_payee_2",
+            "clear": [
+              "vehicle.loss_payee_2_transaction",
+              "vehicle.loss_payee_2_type",
+              "vehicle.loss_payee_2_name",
+              "vehicle.loss_payee_2_address",
+              "vehicle.loss_payee_2_city",
+              "vehicle.loss_payee_2_state",
+              "vehicle.loss_payee_2_zip"
+            ]
+          },
+          {
+            "filled": "vehicle.loss_payee_type",
+            "marker": "vehicle.delete_loss_payee",
+            "clear": [
+              "vehicle.loss_payee_transaction",
+              "vehicle.loss_payee_type",
+              "vehicle.loss_payee_name",
+              "vehicle.address",
+              "vehicle.city",
+              "vehicle.state",
+              "vehicle.zip_2",
+              "vehicle.loss_payee_2_transaction",
+              "vehicle.loss_payee_2_type",
+              "vehicle.loss_payee_2_name",
+              "vehicle.loss_payee_2_address",
+              "vehicle.loss_payee_2_city",
+              "vehicle.loss_payee_2_state",
+              "vehicle.loss_payee_2_zip"
+            ],
+            "set": {
+              "vehicle.auto_loan_lease": "No"
+            }
+          }
+        ]
+      }
+    ]
   },
   "lookups": {
     "ma_city_zip": {
@@ -2222,11 +3630,36 @@
       "Lowell": "01852"
     },
     "transaction_change_flag": {
+      "Issue From Quote": "Yes",
       "New Business": "Yes",
-      "Endorsement": "No",
+      "Endorsement": "Yes",
       "Cancellation": "No",
       "Reinstatement": "No",
-      "Add From Cancel": "No"
+      "Add From Cancel": "Yes",
+      "Retroactive": "Yes"
+    },
+    "ma_city_lender_name": {
+      "Cambridge": "Cambridge Savings Bank",
+      "Worcester": "Commerce Bank & Trust",
+      "Springfield": "Berkshire Bank",
+      "Lowell": "Enterprise Bank"
+    },
+    "ma_city_lender_street": {
+      "Cambridge": "1374 Massachusetts Avenue",
+      "Worcester": "386 Main Street",
+      "Springfield": "1500 Main Street",
+      "Lowell": "222 Merrimack Street"
+    },
+    "vehicle_type_plate_type": {
+      "Private Passenger": "PAN",
+      "Truck": "CON",
+      "Service/Utility Trailer": "TRN"
+    },
+    "ma_city_second_lender_city": {
+      "Cambridge": "Worcester",
+      "Worcester": "Springfield",
+      "Springfield": "Lowell",
+      "Lowell": "Cambridge"
     }
   },
   "rules": [
@@ -2273,20 +3706,3693 @@
       }
     },
     {
-      "id": "driver_change",
-      "target": "policy.driver_change",
+      "id": "use_blank_unless_truck",
+      "target": "vehicle.use",
+      "when": {
+        "ref": "vehicle.type",
+        "op": "ne",
+        "value": "Truck"
+      },
       "value": {
-        "ref": "policy.transaction_type",
-        "lookup": "transaction_change_flag"
+        "literal": ""
       }
     },
     {
-      "id": "vehicle_change",
-      "target": "policy.vehicle_change",
+      "id": "trailer_use_blank_unless_trailer",
+      "target": "vehicle.trailer_use",
+      "when": {
+        "ref": "vehicle.type",
+        "op": "ne",
+        "value": "Service/Utility Trailer"
+      },
       "value": {
-        "ref": "policy.transaction_type",
-        "lookup": "transaction_change_flag"
+        "literal": ""
       }
+    },
+    {
+      "id": "size_blank_unless_truck",
+      "target": "vehicle.size",
+      "when": {
+        "ref": "vehicle.type",
+        "op": "ne",
+        "value": "Truck"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "radius_blank_unless_commercial_type",
+      "target": "vehicle.radius",
+      "when": {
+        "ref": "vehicle.type",
+        "op": "not_in",
+        "value": [
+          "Truck",
+          "Service/Utility Trailer"
+        ]
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "secondary_class_blank_for_private_passenger",
+      "target": "vehicle.secondary_class",
+      "when": {
+        "ref": "vehicle.type",
+        "op": "eq",
+        "value": "Private Passenger"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_execute_transaction_default",
+      "target": "summary.execute_transaction",
+      "value": {
+        "literal": "Yes"
+      }
+    },
+    {
+      "id": "summary_hold_transaction_default",
+      "target": "summary.hold_transaction",
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "summary_1_0_referrence_quote_blank",
+      "target": "summary.1_0_referrence_quote",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_2_0_referrence_quote_blank",
+      "target": "summary.2_0_referrence_quote",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_1_0_policy_number_blank",
+      "target": "summary.1_0_policy_number",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_2_0_policy_number_blank",
+      "target": "summary.2_0_policy_number",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_1_0_premium_blank",
+      "target": "summary.1_0_premium",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_2_0_premium_blank",
+      "target": "summary.2_0_premium",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_status_blank",
+      "target": "summary.status",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_1_0_screenshot_link_blank",
+      "target": "summary.1_0_screenshot_link",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_2_0_screenshot_link_blank",
+      "target": "summary.2_0_screenshot_link",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "summary_comments_blank",
+      "target": "summary.comments",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_retro_active_blank_without_retro",
+      "target": "policy.retro_active",
+      "value": {
+        "literal": ""
+      },
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Retroactive"
+      }
+    },
+    {
+      "id": "policy_retro_option_blank_without_retro",
+      "target": "policy.retro_option",
+      "value": {
+        "literal": ""
+      },
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Retroactive"
+      }
+    },
+    {
+      "id": "policy_retro_endorsement_date_mmddyyyy_blank_without_retro",
+      "target": "policy.retro_endorsement_date_mmddyyyy",
+      "value": {
+        "literal": ""
+      },
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Retroactive"
+      }
+    },
+    {
+      "id": "policy_retro_active_endorse_on_retroactive",
+      "target": "policy.retro_active",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "eq",
+        "value": "Retroactive"
+      },
+      "value": {
+        "literal": "Endorse"
+      }
+    },
+    {
+      "id": "policy_retro_option_1_on_retroactive",
+      "target": "policy.retro_option",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "eq",
+        "value": "Retroactive"
+      },
+      "value": {
+        "literal": "1"
+      }
+    },
+    {
+      "id": "policy_days_of_notice_blank",
+      "target": "policy.days_of_notice",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_cancel_reason_notice_blank",
+      "target": "policy.cancel_reason_notice",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_account_credit_by_scenario",
+      "target": "policy.account_credit",
+      "value": {
+        "cycle": [
+          "No",
+          "Yes"
+        ]
+      }
+    },
+    {
+      "id": "policy_related_policy_bo_or_tbd_with_account_credit",
+      "target": "policy.related_policy",
+      "when": {
+        "ref": "policy.account_credit",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "cycle": [
+          "BO",
+          "BO",
+          "BO",
+          "TBD"
+        ]
+      }
+    },
+    {
+      "id": "policy_related_policy_blank_without_account_credit",
+      "target": "policy.related_policy",
+      "when": {
+        "ref": "policy.account_credit",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_related_policy_number_with_related_policy",
+      "target": "policy.related_policy_2",
+      "when": {
+        "ref": "policy.related_policy",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "literal": "100074"
+      }
+    },
+    {
+      "id": "policy_related_policy_number_blank_otherwise",
+      "target": "policy.related_policy_2",
+      "when": {
+        "ref": "policy.related_policy",
+        "op": "is_blank",
+        "value": true
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_non_owned_vehicle_coverage_on_eight_of_ten",
+      "target": "policy.non_owned_vehicle_coverage",
+      "value": {
+        "cycle": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No",
+          "Yes",
+          "Yes",
+          "Yes",
+          "No",
+          "Yes",
+          "Yes"
+        ]
+      }
+    },
+    {
+      "id": "policy_nonown_prtnr_on_seven_of_ten",
+      "target": "policy.nonown_prtnr",
+      "when": {
+        "ref": "policy.non_owned_vehicle_coverage",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "cycle": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes",
+          "No",
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes"
+        ]
+      }
+    },
+    {
+      "id": "policy_fleet_with_five_vehicles",
+      "target": "policy.fleet_vehicles",
+      "when": {
+        "ref": "context.vehicle_count",
+        "op": "gte",
+        "value": 5
+      },
+      "value": {
+        "literal": "Yes"
+      }
+    },
+    {
+      "id": "policy_no_fleet_under_five_vehicles",
+      "target": "policy.fleet_vehicles",
+      "when": {
+        "ref": "context.vehicle_count",
+        "op": "lt",
+        "value": 5
+      },
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "policy_cancel_reason_only_on_cancellation",
+      "target": "policy.cancel_reason",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Cancellation"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_endorsement_comments_only_on_endorsement",
+      "target": "policy.endorsement_comments",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "not_in",
+        "value": [
+          "Endorsement",
+          "Retroactive"
+        ]
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_monthly_due_day_only_for_pick_a_day",
+      "target": "policy.monthly_due_day",
+      "when": {
+        "ref": "policy.payment_plan",
+        "op": "ne",
+        "value": "EFT - 10 Pay Pick a Day"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_cancel_date_mmddyyyy_only_on_cancellation",
+      "target": "policy.cancel_date_mmddyyyy",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Cancellation"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_cancel_comments_only_on_cancellation",
+      "target": "policy.cancel_comments",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Cancellation"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_new_carrier_only_on_cancellation",
+      "target": "policy.new_carrier",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Cancellation"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_was_this_policy_retained_by_the_agency_only_on_cancellation",
+      "target": "policy.was_this_policy_retained_by_the_agency",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Cancellation"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_cancel_method_only_on_cancellation",
+      "target": "policy.cancel_method",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Cancellation"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "policy_reinstate_date_only_on_reinstatement",
+      "target": "policy.reinstate_date_mmddyyyy",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "ne",
+        "value": "Reinstatement"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "driver_added_on_issue_from_quote",
+      "target": "driver.transaction",
+      "when": {
+        "ref": "driver.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "driver_no_action_after_issue_from_quote",
+      "target": "driver.transaction",
+      "when": {
+        "ref": "driver.transaction_type",
+        "op": "ne",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_added_on_issue_from_quote",
+      "target": "vehicle.transaction",
+      "when": {
+        "ref": "vehicle.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "vehicle_no_action_after_issue_from_quote",
+      "target": "vehicle.transaction",
+      "when": {
+        "ref": "vehicle.transaction_type",
+        "op": "ne",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_registration_state_default",
+      "target": "vehicle.registration_state",
+      "value": {
+        "literal": "MA"
+      }
+    },
+    {
+      "id": "vehicle_bodily_injury_compulsory",
+      "target": "vehicle.bodily_injury",
+      "value": {
+        "literal": "25/50"
+      }
+    },
+    {
+      "id": "property_damage_included_with_single_limit_bi",
+      "target": "vehicle.properti_damage",
+      "when": {
+        "ref": "vehicle.optional_bl",
+        "op": "in",
+        "value": [
+          "100,000",
+          "300,000",
+          "500,000",
+          "1,000,000"
+        ]
+      },
+      "value": {
+        "literal": "Included"
+      }
+    },
+    {
+      "id": "vehicle_lcl_blank",
+      "target": "vehicle.lcl",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "rental_no_coverage_for_trailer",
+      "target": "vehicle.rental",
+      "when": {
+        "ref": "vehicle.type",
+        "op": "eq",
+        "value": "Service/Utility Trailer"
+      },
+      "value": {
+        "literal": "No Coverage"
+      }
+    },
+    {
+      "id": "towing_no_coverage_for_trailer",
+      "target": "vehicle.towing",
+      "when": {
+        "ref": "vehicle.type",
+        "op": "eq",
+        "value": "Service/Utility Trailer"
+      },
+      "value": {
+        "literal": "No Coverage"
+      }
+    },
+    {
+      "id": "freeform_vehicle_transaction_yes_for_freeform",
+      "target": "vehicle.freeform_vehicle_transaction",
+      "when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "literal": "Yes"
+      }
+    },
+    {
+      "id": "freeform_type_on_first_vehicle_of_three_in_ten_test_cases",
+      "target": "vehicle.freeform_type",
+      "when": {
+        "ref": "context.detail",
+        "op": "eq",
+        "value": 1
+      },
+      "value": {
+        "cycle": [
+          "Funeral Directors – Hearses and Flower Cars",
+          "",
+          "",
+          "Mobile Home – Trailer Equipped as Living Quarters",
+          "",
+          "",
+          "Special or Mobile Equipment – Capable of moving on own power",
+          "",
+          "",
+          ""
+        ],
+        "per": "test_case"
+      }
+    },
+    {
+      "id": "freeform_type_blank_on_other_vehicles",
+      "target": "vehicle.freeform_type",
+      "when": {
+        "ref": "context.detail",
+        "op": "ne",
+        "value": 1
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "freeform_vehicle_transaction_blank_otherwise",
+      "target": "vehicle.freeform_vehicle_transaction",
+      "when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": true
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "freeform_street_is_garage_street",
+      "target": "vehicle.freeform_street_address",
+      "when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "vehicle.street_address"
+      }
+    },
+    {
+      "id": "freeform_street_blank_otherwise",
+      "target": "vehicle.freeform_street_address",
+      "when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": true
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "freeform_auto_plus_blank_otherwise",
+      "target": "vehicle.freeform_auto_plus",
+      "when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": true
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "freeform_rental_blank_otherwise",
+      "target": "vehicle.freeform_rental",
+      "when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": true
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "freeform_rental_is_vehicle_rental",
+      "target": "vehicle.freeform_rental",
+      "when": {
+        "ref": "vehicle.freeform_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "vehicle.rental"
+      }
+    },
+    {
+      "id": "loss_payee_added_with_vehicle_add_loan",
+      "target": "vehicle.loss_payee_transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "vehicle.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "vehicle.auto_loan_lease",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "loss_payee_no_action_otherwise",
+      "target": "vehicle.loss_payee_transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "vehicle.auto_loan_lease",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "loss_payee_loss_payee_type_blank_without_loan",
+      "target": "vehicle.loss_payee_type",
+      "when": {
+        "not": {
+          "ref": "vehicle.auto_loan_lease",
+          "op": "eq",
+          "value": "Yes"
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "loss_payee_loss_payee_name_blank_without_loan",
+      "target": "vehicle.loss_payee_name",
+      "when": {
+        "not": {
+          "ref": "vehicle.auto_loan_lease",
+          "op": "eq",
+          "value": "Yes"
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "loss_payee_address_blank_without_loan",
+      "target": "vehicle.address",
+      "when": {
+        "not": {
+          "ref": "vehicle.auto_loan_lease",
+          "op": "eq",
+          "value": "Yes"
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "loss_payee_city_blank_without_loan",
+      "target": "vehicle.city",
+      "when": {
+        "not": {
+          "ref": "vehicle.auto_loan_lease",
+          "op": "eq",
+          "value": "Yes"
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "loss_payee_state_blank_without_loan",
+      "target": "vehicle.state",
+      "when": {
+        "not": {
+          "ref": "vehicle.auto_loan_lease",
+          "op": "eq",
+          "value": "Yes"
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "loss_payee_zip_2_blank_without_loan",
+      "target": "vehicle.zip_2",
+      "when": {
+        "not": {
+          "ref": "vehicle.auto_loan_lease",
+          "op": "eq",
+          "value": "Yes"
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "loss_payee_state_ma",
+      "target": "vehicle.state",
+      "when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": "MA"
+      }
+    },
+    {
+      "id": "loss_payee_city_ma",
+      "target": "vehicle.city",
+      "when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "ref": "policy.city"
+      }
+    },
+    {
+      "id": "loss_payee_zip_from_city",
+      "target": "vehicle.zip_2",
+      "when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "ref": "vehicle.city",
+        "lookup": "ma_city_zip"
+      }
+    },
+    {
+      "id": "loss_payee_name_from_city",
+      "target": "vehicle.loss_payee_name",
+      "when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "ref": "vehicle.city",
+        "lookup": "ma_city_lender_name"
+      }
+    },
+    {
+      "id": "loss_payee_address_from_city",
+      "target": "vehicle.address",
+      "when": {
+        "ref": "vehicle.auto_loan_lease",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "ref": "vehicle.city",
+        "lookup": "ma_city_lender_street"
+      }
+    },
+    {
+      "id": "vehicle_delete_loss_payee_blank",
+      "target": "vehicle.delete_loss_payee",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_delete_loss_payee_2_blank",
+      "target": "vehicle.delete_loss_payee_2",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uninsured_compulsory_without_optional_bi",
+      "target": "vehicle.uninsured",
+      "when": {
+        "ref": "vehicle.optional_bl",
+        "op": "eq",
+        "value": "No Coverage"
+      },
+      "value": {
+        "literal": "25/50"
+      }
+    },
+    {
+      "id": "pip_required_for_private_passenger",
+      "target": "vehicle.pip_limit",
+      "when": {
+        "ref": "vehicle.type",
+        "op": "eq",
+        "value": "Private Passenger"
+      },
+      "value": {
+        "literal": "8,000"
+      }
+    },
+    {
+      "id": "pip_required_with_collision",
+      "target": "vehicle.pip_limit",
+      "when": {
+        "ref": "vehicle.collision",
+        "op": "ne",
+        "value": "No Coverage"
+      },
+      "value": {
+        "literal": "8,000"
+      }
+    },
+    {
+      "id": "use_extra_heavy_with_extra_heavy_size",
+      "target": "vehicle.use",
+      "when": {
+        "ref": "vehicle.size",
+        "op": "eq",
+        "value": "Extra Heavy (Over 45,000 lbs.)"
+      },
+      "value": {
+        "literal": "Extra Heavy"
+      }
+    },
+    {
+      "id": "towing_hidden_for_truck",
+      "target": "vehicle.towing",
+      "when": {
+        "ref": "vehicle.type",
+        "op": "eq",
+        "value": "Truck"
+      },
+      "value": {
+        "literal": "No Coverage"
+      }
+    },
+    {
+      "id": "towing_included_in_auto_plus_under_12000_lbs",
+      "target": "vehicle.towing",
+      "when": {
+        "all": [
+          {
+            "ref": "policy.auto_plus_endorsement",
+            "op": "eq",
+            "value": "Yes"
+          },
+          {
+            "ref": "vehicle.type",
+            "op": "eq",
+            "value": "Private Passenger"
+          }
+        ]
+      },
+      "value": {
+        "literal": "No Coverage"
+      }
+    },
+    {
+      "id": "rental_included_in_auto_plus",
+      "target": "vehicle.rental",
+      "when": {
+        "ref": "policy.auto_plus_endorsement",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": "No Coverage"
+      }
+    },
+    {
+      "id": "freeform_auto_plus_off_for_trailer",
+      "target": "vehicle.freeform_auto_plus",
+      "when": {
+        "all": [
+          {
+            "ref": "vehicle.freeform_type",
+            "op": "is_blank",
+            "value": false
+          },
+          {
+            "ref": "vehicle.type",
+            "op": "eq",
+            "value": "Service/Utility Trailer"
+          }
+        ]
+      },
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "auto_loan_lease_needs_physical_damage",
+      "target": "vehicle.auto_loan_lease",
+      "when": {
+        "any": [
+          {
+            "ref": "vehicle.collision",
+            "op": "eq",
+            "value": "No Coverage"
+          },
+          {
+            "ref": "vehicle.comprehensive",
+            "op": "eq",
+            "value": "No Coverage"
+          }
+        ]
+      },
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "vehicle_plate_type_matches_type",
+      "target": "vehicle.plate_type",
+      "value": {
+        "ref": "vehicle.type",
+        "lookup": "vehicle_type_plate_type"
+      }
+    },
+    {
+      "id": "doc_collision_blank_without_doc",
+      "target": "drive_other_car.collision",
+      "when": {
+        "ref": "policy.drive_other_car_coverage",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "doc_comprehensive_blank_without_doc",
+      "target": "drive_other_car.comprehensive",
+      "when": {
+        "ref": "policy.drive_other_car_coverage",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "doc_individuals_blank_without_doc",
+      "target": "drive_other_car.of_individuals",
+      "when": {
+        "ref": "policy.drive_other_car_coverage",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "doc_individuals_only_on_the_entry_row",
+      "target": "drive_other_car.of_individuals",
+      "when": {
+        "ref": "drive_other_car.transaction",
+        "op": "ne",
+        "value": "Add"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_type_blank_outside_payee_rows",
+      "target": "vehicle.loss_payee_2_type",
+      "when": {
+        "not": {
+          "ref": "vehicle.auto_loan_lease",
+          "op": "eq",
+          "value": "Yes"
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_added_with_loss_payee_1",
+      "target": "vehicle.loss_payee_2_transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "vehicle.loss_payee_transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "vehicle.loss_payee_2_type",
+            "op": "is_blank",
+            "value": false
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_no_action_otherwise",
+      "target": "vehicle.loss_payee_2_transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "vehicle.loss_payee_transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "vehicle.loss_payee_2_type",
+              "op": "is_blank",
+              "value": false
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_city_next_lender_city",
+      "target": "vehicle.loss_payee_2_city",
+      "when": {
+        "ref": "vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "policy.city",
+        "lookup": "ma_city_second_lender_city"
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_state_ma",
+      "target": "vehicle.loss_payee_2_state",
+      "when": {
+        "ref": "vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "literal": "MA"
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_zip_from_city",
+      "target": "vehicle.loss_payee_2_zip",
+      "when": {
+        "ref": "vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "vehicle.loss_payee_2_city",
+        "lookup": "ma_city_zip"
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_name_from_city",
+      "target": "vehicle.loss_payee_2_name",
+      "when": {
+        "ref": "vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "vehicle.loss_payee_2_city",
+        "lookup": "ma_city_lender_name"
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_address_from_city",
+      "target": "vehicle.loss_payee_2_address",
+      "when": {
+        "ref": "vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "vehicle.loss_payee_2_city",
+        "lookup": "ma_city_lender_street"
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_city_blank_without_payee_2",
+      "target": "vehicle.loss_payee_2_city",
+      "when": {
+        "not": {
+          "ref": "vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_state_blank_without_payee_2",
+      "target": "vehicle.loss_payee_2_state",
+      "when": {
+        "not": {
+          "ref": "vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_zip_blank_without_payee_2",
+      "target": "vehicle.loss_payee_2_zip",
+      "when": {
+        "not": {
+          "ref": "vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_name_blank_without_payee_2",
+      "target": "vehicle.loss_payee_2_name",
+      "when": {
+        "not": {
+          "ref": "vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_loss_payee_2_address_blank_without_payee_2",
+      "target": "vehicle.loss_payee_2_address",
+      "when": {
+        "not": {
+          "ref": "vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_added_on_entry",
+      "target": "hired_vehicle_coverage.loss_payee_transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "hired_vehicle_coverage.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.hired_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_no_action_otherwise",
+      "target": "hired_vehicle_coverage.loss_payee_transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_type_blank_otherwise",
+      "target": "hired_vehicle_coverage.loss_payee_type",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_city_is_policy_city",
+      "target": "hired_vehicle_coverage.city",
+      "when": {
+        "all": [
+          {
+            "ref": "hired_vehicle_coverage.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.hired_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "ref": "policy.city"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_state_ma",
+      "target": "hired_vehicle_coverage.state",
+      "when": {
+        "all": [
+          {
+            "ref": "hired_vehicle_coverage.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.hired_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "MA"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_zip_from_city",
+      "target": "hired_vehicle_coverage.zip",
+      "when": {
+        "all": [
+          {
+            "ref": "hired_vehicle_coverage.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.hired_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "ref": "hired_vehicle_coverage.city",
+        "lookup": "ma_city_zip"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_name_from_city",
+      "target": "hired_vehicle_coverage.loss_payee_name",
+      "when": {
+        "all": [
+          {
+            "ref": "hired_vehicle_coverage.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.hired_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "ref": "hired_vehicle_coverage.city",
+        "lookup": "ma_city_lender_name"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_address_from_city",
+      "target": "hired_vehicle_coverage.address",
+      "when": {
+        "all": [
+          {
+            "ref": "hired_vehicle_coverage.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.hired_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "ref": "hired_vehicle_coverage.city",
+        "lookup": "ma_city_lender_street"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_city_blank_otherwise",
+      "target": "hired_vehicle_coverage.city",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_state_blank_otherwise",
+      "target": "hired_vehicle_coverage.state",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_zip_blank_otherwise",
+      "target": "hired_vehicle_coverage.zip",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_name_blank_otherwise",
+      "target": "hired_vehicle_coverage.loss_payee_name",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_address_blank_otherwise",
+      "target": "hired_vehicle_coverage.address",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_type_blank_outside_payee_rows",
+      "target": "hired_vehicle_coverage.loss_payee_2_type",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_added_with_loss_payee_1",
+      "target": "hired_vehicle_coverage.loss_payee_2_transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "hired_vehicle_coverage.loss_payee_transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "hired_vehicle_coverage.loss_payee_2_type",
+            "op": "is_blank",
+            "value": false
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_no_action_otherwise",
+      "target": "hired_vehicle_coverage.loss_payee_2_transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.loss_payee_transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "hired_vehicle_coverage.loss_payee_2_type",
+              "op": "is_blank",
+              "value": false
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_city_next_lender_city",
+      "target": "hired_vehicle_coverage.loss_payee_2_city",
+      "when": {
+        "ref": "hired_vehicle_coverage.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "policy.city",
+        "lookup": "ma_city_second_lender_city"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_state_ma",
+      "target": "hired_vehicle_coverage.loss_payee_2_state",
+      "when": {
+        "ref": "hired_vehicle_coverage.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "literal": "MA"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_zip_from_city",
+      "target": "hired_vehicle_coverage.loss_payee_2_zip",
+      "when": {
+        "ref": "hired_vehicle_coverage.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "hired_vehicle_coverage.loss_payee_2_city",
+        "lookup": "ma_city_zip"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_name_from_city",
+      "target": "hired_vehicle_coverage.loss_payee_2_name",
+      "when": {
+        "ref": "hired_vehicle_coverage.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "hired_vehicle_coverage.loss_payee_2_city",
+        "lookup": "ma_city_lender_name"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_address_from_city",
+      "target": "hired_vehicle_coverage.loss_payee_2_address",
+      "when": {
+        "ref": "hired_vehicle_coverage.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "hired_vehicle_coverage.loss_payee_2_city",
+        "lookup": "ma_city_lender_street"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_city_blank_without_payee_2",
+      "target": "hired_vehicle_coverage.loss_payee_2_city",
+      "when": {
+        "not": {
+          "ref": "hired_vehicle_coverage.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_state_blank_without_payee_2",
+      "target": "hired_vehicle_coverage.loss_payee_2_state",
+      "when": {
+        "not": {
+          "ref": "hired_vehicle_coverage.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_zip_blank_without_payee_2",
+      "target": "hired_vehicle_coverage.loss_payee_2_zip",
+      "when": {
+        "not": {
+          "ref": "hired_vehicle_coverage.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_name_blank_without_payee_2",
+      "target": "hired_vehicle_coverage.loss_payee_2_name",
+      "when": {
+        "not": {
+          "ref": "hired_vehicle_coverage.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_loss_payee_2_address_blank_without_payee_2",
+      "target": "hired_vehicle_coverage.loss_payee_2_address",
+      "when": {
+        "not": {
+          "ref": "hired_vehicle_coverage.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_added_on_entry",
+      "target": "non_owned_vehicle.loss_payee_transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "non_owned_vehicle.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.non_owned_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_no_action_otherwise",
+      "target": "non_owned_vehicle.loss_payee_transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_type_blank_otherwise",
+      "target": "non_owned_vehicle.loss_payee_type",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_city_is_policy_city",
+      "target": "non_owned_vehicle.city",
+      "when": {
+        "all": [
+          {
+            "ref": "non_owned_vehicle.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.non_owned_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "ref": "policy.city"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_state_ma",
+      "target": "non_owned_vehicle.state",
+      "when": {
+        "all": [
+          {
+            "ref": "non_owned_vehicle.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.non_owned_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "MA"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_zip_from_city",
+      "target": "non_owned_vehicle.zip",
+      "when": {
+        "all": [
+          {
+            "ref": "non_owned_vehicle.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.non_owned_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "ref": "non_owned_vehicle.city",
+        "lookup": "ma_city_zip"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_name_from_city",
+      "target": "non_owned_vehicle.loss_payee_name",
+      "when": {
+        "all": [
+          {
+            "ref": "non_owned_vehicle.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.non_owned_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "ref": "non_owned_vehicle.city",
+        "lookup": "ma_city_lender_name"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_address_from_city",
+      "target": "non_owned_vehicle.address",
+      "when": {
+        "all": [
+          {
+            "ref": "non_owned_vehicle.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.non_owned_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "ref": "non_owned_vehicle.city",
+        "lookup": "ma_city_lender_street"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_city_blank_otherwise",
+      "target": "non_owned_vehicle.city",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_state_blank_otherwise",
+      "target": "non_owned_vehicle.state",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_zip_blank_otherwise",
+      "target": "non_owned_vehicle.zip",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_name_blank_otherwise",
+      "target": "non_owned_vehicle.loss_payee_name",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_address_blank_otherwise",
+      "target": "non_owned_vehicle.address",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_type_blank_outside_payee_rows",
+      "target": "non_owned_vehicle.loss_payee_2_type",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_added_with_loss_payee_1",
+      "target": "non_owned_vehicle.loss_payee_2_transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "non_owned_vehicle.loss_payee_transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "non_owned_vehicle.loss_payee_2_type",
+            "op": "is_blank",
+            "value": false
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_no_action_otherwise",
+      "target": "non_owned_vehicle.loss_payee_2_transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.loss_payee_transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "non_owned_vehicle.loss_payee_2_type",
+              "op": "is_blank",
+              "value": false
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_city_next_lender_city",
+      "target": "non_owned_vehicle.loss_payee_2_city",
+      "when": {
+        "ref": "non_owned_vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "policy.city",
+        "lookup": "ma_city_second_lender_city"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_state_ma",
+      "target": "non_owned_vehicle.loss_payee_2_state",
+      "when": {
+        "ref": "non_owned_vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "literal": "MA"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_zip_from_city",
+      "target": "non_owned_vehicle.loss_payee_2_zip",
+      "when": {
+        "ref": "non_owned_vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "non_owned_vehicle.loss_payee_2_city",
+        "lookup": "ma_city_zip"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_name_from_city",
+      "target": "non_owned_vehicle.loss_payee_2_name",
+      "when": {
+        "ref": "non_owned_vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "non_owned_vehicle.loss_payee_2_city",
+        "lookup": "ma_city_lender_name"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_address_from_city",
+      "target": "non_owned_vehicle.loss_payee_2_address",
+      "when": {
+        "ref": "non_owned_vehicle.loss_payee_2_type",
+        "op": "is_blank",
+        "value": false
+      },
+      "value": {
+        "ref": "non_owned_vehicle.loss_payee_2_city",
+        "lookup": "ma_city_lender_street"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_city_blank_without_payee_2",
+      "target": "non_owned_vehicle.loss_payee_2_city",
+      "when": {
+        "not": {
+          "ref": "non_owned_vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_state_blank_without_payee_2",
+      "target": "non_owned_vehicle.loss_payee_2_state",
+      "when": {
+        "not": {
+          "ref": "non_owned_vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_zip_blank_without_payee_2",
+      "target": "non_owned_vehicle.loss_payee_2_zip",
+      "when": {
+        "not": {
+          "ref": "non_owned_vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_name_blank_without_payee_2",
+      "target": "non_owned_vehicle.loss_payee_2_name",
+      "when": {
+        "not": {
+          "ref": "non_owned_vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_loss_payee_2_address_blank_without_payee_2",
+      "target": "non_owned_vehicle.loss_payee_2_address",
+      "when": {
+        "not": {
+          "ref": "non_owned_vehicle.loss_payee_2_type",
+          "op": "is_blank",
+          "value": false
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_delete_loss_payee_blank",
+      "target": "hired_vehicle_coverage.delete_loss_payee",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_delete_loss_payee_2_blank",
+      "target": "hired_vehicle_coverage.delete_loss_payee_2",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_delete_loss_payee_blank",
+      "target": "non_owned_vehicle.delete_loss_payee",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_delete_loss_payee_2_blank",
+      "target": "non_owned_vehicle.delete_loss_payee_2_2",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "nonown_prtnr_needs_non_owned_vehicle",
+      "target": "policy.nonown_prtnr",
+      "when": {
+        "ref": "policy.non_owned_vehicle_coverage",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "non_owned_partners_only_with_nonown_prtnr",
+      "target": "non_owned_vehicle.of_partners_if_any",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.nonown_prtnr",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_excess_hired_only_on_covered_entry",
+      "target": "hired_vehicle_coverage.excess_hired_if_any",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_employees_only_on_covered_entry",
+      "target": "non_owned_vehicle.of_employees_if_any",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_employees_as_addl_insureds_only_on_covered_entry",
+      "target": "non_owned_vehicle.employees_as_addl_insureds",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "nonown_prtnr_auto_loan_lease_on_entry",
+      "target": "nonown_prtnr.auto_loan_lease",
+      "when": {
+        "all": [
+          {
+            "ref": "nonown_prtnr.transaction",
+            "op": "eq",
+            "value": "Add"
+          },
+          {
+            "ref": "policy.nonown_prtnr",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_auto_loan_lease_blank_otherwise",
+      "target": "nonown_prtnr.auto_loan_lease",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "nonown_prtnr.transaction",
+              "op": "eq",
+              "value": "Add"
+            },
+            {
+              "ref": "policy.nonown_prtnr",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "nonown_prtnr_delete_coverage_blank",
+      "target": "nonown_prtnr.delete_coverage",
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "drive_other_car_transaction_add_on_covered_entry",
+      "target": "drive_other_car.transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "drive_other_car.transaction_type",
+            "op": "eq",
+            "value": "Issue From Quote"
+          },
+          {
+            "ref": "policy.drive_other_car_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "drive_other_car_transaction_blank_otherwise",
+      "target": "drive_other_car.transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "drive_other_car.transaction_type",
+              "op": "eq",
+              "value": "Issue From Quote"
+            },
+            {
+              "ref": "policy.drive_other_car_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_transaction_add_on_covered_entry",
+      "target": "hired_vehicle_coverage.transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "hired_vehicle_coverage.transaction_type",
+            "op": "eq",
+            "value": "Issue From Quote"
+          },
+          {
+            "ref": "policy.hired_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "hired_vehicle_coverage_transaction_blank_otherwise",
+      "target": "hired_vehicle_coverage.transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "hired_vehicle_coverage.transaction_type",
+              "op": "eq",
+              "value": "Issue From Quote"
+            },
+            {
+              "ref": "policy.hired_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "non_owned_vehicle_transaction_add_on_covered_entry",
+      "target": "non_owned_vehicle.transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "non_owned_vehicle.transaction_type",
+            "op": "eq",
+            "value": "Issue From Quote"
+          },
+          {
+            "ref": "policy.non_owned_vehicle_coverage",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "non_owned_vehicle_transaction_blank_otherwise",
+      "target": "non_owned_vehicle.transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "non_owned_vehicle.transaction_type",
+              "op": "eq",
+              "value": "Issue From Quote"
+            },
+            {
+              "ref": "policy.non_owned_vehicle_coverage",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "nonown_prtnr_transaction_add_on_covered_entry",
+      "target": "nonown_prtnr.transaction",
+      "when": {
+        "all": [
+          {
+            "ref": "nonown_prtnr.transaction_type",
+            "op": "eq",
+            "value": "Issue From Quote"
+          },
+          {
+            "ref": "policy.nonown_prtnr",
+            "op": "eq",
+            "value": "Yes"
+          }
+        ]
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "nonown_prtnr_transaction_blank_otherwise",
+      "target": "nonown_prtnr.transaction",
+      "when": {
+        "not": {
+          "all": [
+            {
+              "ref": "nonown_prtnr.transaction_type",
+              "op": "eq",
+              "value": "Issue From Quote"
+            },
+            {
+              "ref": "policy.nonown_prtnr",
+              "op": "eq",
+              "value": "Yes"
+            }
+          ]
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "company_information_transaction_add_on_entry",
+      "target": "company_information.transaction",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": "Add"
+      }
+    },
+    {
+      "id": "company_information_transaction_blank_otherwise",
+      "target": "company_information.transaction",
+      "when": {
+        "not": {
+          "ref": "company_information.transaction_type",
+          "op": "eq",
+          "value": "Issue From Quote"
+        }
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "vehicle_medical_5000",
+      "target": "vehicle.medical",
+      "value": {
+        "literal": "5,000"
+      }
+    },
+    {
+      "id": "uq_icc_puc_filings_no",
+      "target": "underwriter_questionaire.are_there_any_icc_or_puc_filings_required",
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "uq_hazardous_materials_no",
+      "target": "underwriter_questionaire.do_operations_involve_transportation_of_hazardous_materials",
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "uq_town_state_blank_without_snowplowing",
+      "target": "underwriter_questionaire.town_state_municipalities_big_box_stores",
+      "when": {
+        "ref": "underwriter_questionaire.is_any_snowplowing_snow_removal_done_for_a_fee",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_town_state_no_with_snowplowing",
+      "target": "underwriter_questionaire.town_state_municipalities_big_box_stores",
+      "when": {
+        "ref": "underwriter_questionaire.is_any_snowplowing_snow_removal_done_for_a_fee",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "uq_residential_blank_without_snowplowing",
+      "target": "underwriter_questionaire.residential",
+      "when": {
+        "ref": "underwriter_questionaire.is_any_snowplowing_snow_removal_done_for_a_fee",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_other_blank_without_snowplowing",
+      "target": "underwriter_questionaire.other",
+      "when": {
+        "ref": "underwriter_questionaire.is_any_snowplowing_snow_removal_done_for_a_fee",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_other_yes_when_residential_no",
+      "target": "underwriter_questionaire.other",
+      "when": {
+        "all": [
+          {
+            "ref": "underwriter_questionaire.is_any_snowplowing_snow_removal_done_for_a_fee",
+            "op": "eq",
+            "value": "Yes"
+          },
+          {
+            "ref": "underwriter_questionaire.residential",
+            "op": "eq",
+            "value": "No"
+          }
+        ]
+      },
+      "value": {
+        "literal": "Yes"
+      }
+    },
+    {
+      "id": "uq_prior_policy_number_8_digits",
+      "target": "underwriter_questionaire.policy_number",
+      "when": {
+        "ref": "underwriter_questionaire.prior_coverage",
+        "op": "eq",
+        "value": "Yes"
+      },
+      "value": {
+        "digits": 8
+      }
+    },
+    {
+      "id": "uq_prior_coverage_no",
+      "target": "underwriter_questionaire.prior_coverage",
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "uq_prior_carrier_blank_without_prior_coverage",
+      "target": "underwriter_questionaire.carrier",
+      "when": {
+        "ref": "underwriter_questionaire.prior_coverage",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_prior_policy_number_blank_without_prior_coverage",
+      "target": "underwriter_questionaire.policy_number",
+      "when": {
+        "ref": "underwriter_questionaire.prior_coverage",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_prior_expiration_date_blank_without_prior_coverage",
+      "target": "underwriter_questionaire.expiration_date",
+      "when": {
+        "ref": "underwriter_questionaire.prior_coverage",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_prior_expiring_premium_blank_without_prior_coverage",
+      "target": "underwriter_questionaire.expiring_premium",
+      "when": {
+        "ref": "underwriter_questionaire.prior_coverage",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_is_a_formal_safety_program_in_operation_blank_without_fleet",
+      "target": "underwriter_questionaire.is_a_formal_safety_program_in_operation",
+      "when": {
+        "ref": "policy.fleet_vehicles",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_do_over_50_of_the_employees_use_their_autos_in_the_business_blank_without_fleet",
+      "target": "underwriter_questionaire.do_over_50_of_the_employees_use_their_autos_in_the_business",
+      "when": {
+        "ref": "policy.fleet_vehicles",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_is_there_a_vehicle_maintenance_program_in_operation_blank_without_fleet",
+      "target": "underwriter_questionaire.is_there_a_vehicle_maintenance_program_in_operation",
+      "when": {
+        "ref": "policy.fleet_vehicles",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "uq_does_the_applicant_obtain_mvr_verifications_blank_without_fleet",
+      "target": "underwriter_questionaire.does_the_applicant_obtain_mvr_verifications",
+      "when": {
+        "ref": "policy.fleet_vehicles",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "company_information_car_id_voluntary_retained",
+      "target": "company_information.car_id_code",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": "0 - Voluntary Retained"
+      }
+    },
+    {
+      "id": "company_information_send_ipm_no",
+      "target": "company_information.send_ipm",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "company_information_new_business_add_date_effective",
+      "target": "company_information.new_business_add_date",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "ref": "policy.effective_date_mmddyyyy"
+      }
+    },
+    {
+      "id": "company_information_send_mrb_blank_after_issuance",
+      "target": "company_information.send_mrb",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "ne",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "company_information_declaration_print_blank_after_issuance",
+      "target": "company_information.declaration_print_option",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "ne",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "company_information_non_renewal_flag_no",
+      "target": "company_information.non_renewal_flag",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "company_information_non_renew_reason_blank_without_flag",
+      "target": "company_information.non_renew_reason",
+      "when": {
+        "ref": "company_information.non_renewal_flag",
+        "op": "ne",
+        "value": "Yes"
+      },
+      "value": {
+        "literal": ""
+      }
+    },
+    {
+      "id": "company_information_print_non_renewal_notice_no",
+      "target": "company_information.print_non_renewal_notice",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": "No"
+      }
+    },
+    {
+      "id": "driver_named_insured_primary_first_driver",
+      "target": "driver.named_insured",
+      "when": {
+        "ref": "context.detail",
+        "op": "eq",
+        "value": 1
+      },
+      "value": {
+        "literal": "Primary"
+      }
+    },
+    {
+      "id": "irpm_judgment_credit_applied",
+      "target": "irpm_worksheet.i_judge_this_risk_to_be",
+      "when": {
+        "any": [
+          {
+            "ref": "irpm_worksheet.lc_safety_organization_credit",
+            "op": "is_blank",
+            "value": false
+          },
+          {
+            "ref": "irpm_worksheet.lc_management_credit",
+            "op": "is_blank",
+            "value": false
+          },
+          {
+            "ref": "irpm_worksheet.lc_equipment_credit",
+            "op": "is_blank",
+            "value": false
+          },
+          {
+            "ref": "irpm_worksheet.lc_employees_credit",
+            "op": "is_blank",
+            "value": false
+          },
+          {
+            "ref": "irpm_worksheet.pd_safety_organization_credit",
+            "op": "is_blank",
+            "value": false
+          },
+          {
+            "ref": "irpm_worksheet.pd_management_credit",
+            "op": "is_blank",
+            "value": false
+          },
+          {
+            "ref": "irpm_worksheet.pd_equipment_credit",
+            "op": "is_blank",
+            "value": false
+          },
+          {
+            "ref": "irpm_worksheet.pd_employees_credit",
+            "op": "is_blank",
+            "value": false
+          }
+        ]
+      },
+      "value": {
+        "literal": "Above underwriting standards, credit applied"
+      }
+    },
+    {
+      "id": "irpm_judgment_debit_applied",
+      "target": "irpm_worksheet.i_judge_this_risk_to_be",
+      "when": {
+        "all": [
+          {
+            "all": [
+              {
+                "ref": "irpm_worksheet.lc_safety_organization_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.lc_management_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.lc_equipment_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.lc_employees_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_safety_organization_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_management_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_equipment_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_employees_credit",
+                "op": "is_blank",
+                "value": true
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "ref": "irpm_worksheet.lc_safety_organization_debit",
+                "op": "is_blank",
+                "value": false
+              },
+              {
+                "ref": "irpm_worksheet.lc_management_debit",
+                "op": "is_blank",
+                "value": false
+              },
+              {
+                "ref": "irpm_worksheet.lc_equipment_debit",
+                "op": "is_blank",
+                "value": false
+              },
+              {
+                "ref": "irpm_worksheet.lc_employees_debit",
+                "op": "is_blank",
+                "value": false
+              },
+              {
+                "ref": "irpm_worksheet.pd_safety_organization_debit",
+                "op": "is_blank",
+                "value": false
+              },
+              {
+                "ref": "irpm_worksheet.pd_management_debit",
+                "op": "is_blank",
+                "value": false
+              },
+              {
+                "ref": "irpm_worksheet.pd_equipment_debit",
+                "op": "is_blank",
+                "value": false
+              },
+              {
+                "ref": "irpm_worksheet.pd_employees_debit",
+                "op": "is_blank",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      "value": {
+        "literal": "Below standard risk characteristic, debit applied"
+      }
+    },
+    {
+      "id": "irpm_judgment_blank_without_a_modification",
+      "target": "irpm_worksheet.i_judge_this_risk_to_be",
+      "when": {
+        "all": [
+          {
+            "all": [
+              {
+                "ref": "irpm_worksheet.lc_safety_organization_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.lc_management_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.lc_equipment_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.lc_employees_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_safety_organization_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_management_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_equipment_credit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_employees_credit",
+                "op": "is_blank",
+                "value": true
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "ref": "irpm_worksheet.lc_safety_organization_debit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.lc_management_debit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.lc_equipment_debit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.lc_employees_debit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_safety_organization_debit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_management_debit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_equipment_debit",
+                "op": "is_blank",
+                "value": true
+              },
+              {
+                "ref": "irpm_worksheet.pd_employees_debit",
+                "op": "is_blank",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "value": {
+        "literal": ""
+      }
+    }
+  ],
+  "carry_forward": [
+    {
+      "sheet": "Policy",
+      "when": {
+        "ref": "policy.transaction_type",
+        "op": "in",
+        "value": [
+          "New Business",
+          "Cancellation",
+          "Reinstatement"
+        ]
+      },
+      "keep": [
+        "policy.test_case_no",
+        "policy.transaction_type",
+        "policy.policy_change",
+        "policy.driver_change",
+        "policy.vehicle_change",
+        "policy.retro_active",
+        "policy.retro_option",
+        "policy.effective_date_mmddyyyy",
+        "policy.endorsement_date_mmddyyyy",
+        "policy.endorsement_comments",
+        "policy.cancel_reason",
+        "policy.cancel_date_mmddyyyy",
+        "policy.cancel_comments",
+        "policy.new_carrier",
+        "policy.was_this_policy_retained_by_the_agency",
+        "policy.cancel_method",
+        "policy.reinstate_date_mmddyyyy",
+        "policy.retro_endorsement_date_mmddyyyy",
+        "policy.days_of_notice",
+        "policy.cancel_reason_notice"
+      ]
+    },
+    {
+      "sheet": "Driver",
+      "when": {
+        "any": [
+          {
+            "ref": "driver.transaction",
+            "op": "is_blank",
+            "value": true
+          },
+          {
+            "ref": "driver.transaction",
+            "op": "in",
+            "value": [
+              "Edit",
+              "Delete"
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "driver.test_case",
+        "driver.transaction_type",
+        "driver.transaction"
+      ]
+    },
+    {
+      "sheet": "Vehicle",
+      "when": {
+        "any": [
+          {
+            "ref": "vehicle.transaction",
+            "op": "is_blank",
+            "value": true
+          },
+          {
+            "ref": "vehicle.transaction",
+            "op": "in",
+            "value": [
+              "Edit",
+              "Delete"
+            ]
+          }
+        ]
+      },
+      "keep": [
+        "vehicle.test_case",
+        "vehicle.transaction_type",
+        "vehicle.transaction",
+        "vehicle.loss_payee_transaction",
+        "vehicle.loss_payee_2_transaction",
+        "vehicle.freeform_vehicle_transaction",
+        "vehicle.delete_loss_payee",
+        "vehicle.delete_loss_payee_2"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "policy_license_from_first_driver",
+      "target": "policy.license_fein",
+      "copy": "driver.license_number"
+    },
+    {
+      "id": "vehicle_owner_license",
+      "target": "vehicle.license_number",
+      "copy": "driver.license_number",
+      "detail": "same_or_first"
+    },
+    {
+      "id": "vehicle_owner_dob",
+      "target": "vehicle.dob",
+      "copy": "driver.date_of_birth_mmddyyyy",
+      "detail": "same_or_first"
+    },
+    {
+      "id": "vehicle_owner_first_name",
+      "target": "vehicle.first_name",
+      "copy": "driver.driver_first_name",
+      "detail": "same_or_first"
+    },
+    {
+      "id": "vehicle_owner_last_name",
+      "target": "vehicle.last_name",
+      "copy": "driver.driver_last_name",
+      "detail": "same_or_first"
+    },
+    {
+      "id": "driver_change_from_driver_actions",
+      "target": "policy.driver_change",
+      "any_nonblank": "driver.transaction"
+    },
+    {
+      "id": "vehicle_change_from_vehicle_actions",
+      "target": "policy.vehicle_change",
+      "any_nonblank": "vehicle.transaction"
+    },
+    {
+      "id": "nonown_prtnr_of_employees_if_any_from_non_owned_vehicle",
+      "target": "nonown_prtnr.of_employees_if_any",
+      "copy": "non_owned_vehicle.of_employees_if_any",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_of_partners_if_any_from_non_owned_vehicle",
+      "target": "nonown_prtnr.of_partners_if_any",
+      "copy": "non_owned_vehicle.of_partners_if_any",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_employees_as_addl_insureds_from_non_owned_vehicle",
+      "target": "nonown_prtnr.employees_as_addl_insureds",
+      "copy": "non_owned_vehicle.employees_as_addl_insureds",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_transaction_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_transaction",
+      "copy": "non_owned_vehicle.loss_payee_transaction",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_type_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_type",
+      "copy": "non_owned_vehicle.loss_payee_type",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_name_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_name",
+      "copy": "non_owned_vehicle.loss_payee_name",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_address_from_non_owned_vehicle",
+      "target": "nonown_prtnr.address",
+      "copy": "non_owned_vehicle.address",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_city_from_non_owned_vehicle",
+      "target": "nonown_prtnr.city",
+      "copy": "non_owned_vehicle.city",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_state_from_non_owned_vehicle",
+      "target": "nonown_prtnr.state",
+      "copy": "non_owned_vehicle.state",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_zip_from_non_owned_vehicle",
+      "target": "nonown_prtnr.zip",
+      "copy": "non_owned_vehicle.zip",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_2_transaction_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_2_transaction",
+      "copy": "non_owned_vehicle.loss_payee_2_transaction",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_2_type_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_2_type",
+      "copy": "non_owned_vehicle.loss_payee_2_type",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_2_name_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_2_name",
+      "copy": "non_owned_vehicle.loss_payee_2_name",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_2_address_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_2_address",
+      "copy": "non_owned_vehicle.loss_payee_2_address",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_2_city_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_2_city",
+      "copy": "non_owned_vehicle.loss_payee_2_city",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_2_state_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_2_state",
+      "copy": "non_owned_vehicle.loss_payee_2_state",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_loss_payee_2_zip_from_non_owned_vehicle",
+      "target": "nonown_prtnr.loss_payee_2_zip",
+      "copy": "non_owned_vehicle.loss_payee_2_zip",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_delete_loss_payee_from_non_owned_vehicle",
+      "target": "nonown_prtnr.delete_loss_payee",
+      "copy": "non_owned_vehicle.delete_loss_payee",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    },
+    {
+      "id": "nonown_prtnr_delete_loss_payee_2_from_non_owned_vehicle",
+      "target": "nonown_prtnr.delete_loss_payee_2",
+      "copy": "non_owned_vehicle.delete_loss_payee_2_2",
+      "when": {
+        "ref": "policy.nonown_prtnr",
+        "op": "eq",
+        "value": "Yes"
+      }
+    }
+  ],
+  "allocations": [
+    {
+      "id": "irpm_lc",
+      "total": "irpm_worksheet.liability_irpm_adjustment",
+      "range": [
+        -40,
+        0
+      ],
+      "ranges": [
+        {
+          "when": {
+            "ref": "policy.fleet_vehicles",
+            "op": "eq",
+            "value": "Yes"
+          },
+          "range": [
+            -40,
+            25
+          ]
+        }
+      ],
+      "blank_when": {
+        "ref": "irpm_worksheet.transactions",
+        "op": "eq",
+        "value": "Cancellation"
+      },
+      "suffix": "%",
+      "negative": [
+        {
+          "field": "irpm_worksheet.lc_safety_organization_credit",
+          "max": 10,
+          "note": "irpm_worksheet.lc_safety_organization_justification",
+          "text": "Above Average Protection"
+        },
+        {
+          "field": "irpm_worksheet.lc_management_credit",
+          "max": 10,
+          "note": "irpm_worksheet.lc_management_justification",
+          "text": "Above Average Property Management"
+        },
+        {
+          "field": "irpm_worksheet.lc_equipment_credit",
+          "max": 10,
+          "note": "irpm_worksheet.lc_equipment_justification",
+          "text": "Above Average Equipment"
+        },
+        {
+          "field": "irpm_worksheet.lc_employees_credit",
+          "max": 10,
+          "note": "irpm_worksheet.lc_employees_justification",
+          "text": "Above Average Condition"
+        }
+      ],
+      "positive": [
+        {
+          "field": "irpm_worksheet.lc_safety_organization_debit",
+          "max": 5,
+          "note": "irpm_worksheet.lc_safety_organization_justification",
+          "text": "Below Average Protection"
+        },
+        {
+          "field": "irpm_worksheet.lc_management_debit",
+          "max": 5,
+          "note": "irpm_worksheet.lc_management_justification",
+          "text": "Below Average Property Management"
+        },
+        {
+          "field": "irpm_worksheet.lc_equipment_debit",
+          "max": 10,
+          "note": "irpm_worksheet.lc_equipment_justification",
+          "text": "Below Average Equipment"
+        },
+        {
+          "field": "irpm_worksheet.lc_employees_debit",
+          "max": 5,
+          "note": "irpm_worksheet.lc_employees_justification",
+          "text": "Below Average Condition"
+        }
+      ]
+    },
+    {
+      "id": "irpm_pd",
+      "total": "irpm_worksheet.physical_damage_irpm_adjustment",
+      "range": [
+        -40,
+        0
+      ],
+      "ranges": [
+        {
+          "when": {
+            "ref": "policy.fleet_vehicles",
+            "op": "eq",
+            "value": "Yes"
+          },
+          "range": [
+            -40,
+            25
+          ]
+        }
+      ],
+      "blank_when": {
+        "ref": "irpm_worksheet.transactions",
+        "op": "eq",
+        "value": "Cancellation"
+      },
+      "suffix": "%",
+      "negative": [
+        {
+          "field": "irpm_worksheet.pd_safety_organization_credit",
+          "max": 10,
+          "note": "irpm_worksheet.pd_safety_organization_justification",
+          "text": "Above Average Protection"
+        },
+        {
+          "field": "irpm_worksheet.pd_management_credit",
+          "max": 10,
+          "note": "irpm_worksheet.pd_management_justification",
+          "text": "Above Average Property Management"
+        },
+        {
+          "field": "irpm_worksheet.pd_equipment_credit",
+          "max": 10,
+          "note": "irpm_worksheet.pd_equipment_justification",
+          "text": "Above Average Equipment"
+        },
+        {
+          "field": "irpm_worksheet.pd_employees_credit",
+          "max": 10,
+          "note": "irpm_worksheet.pd_employees_justification",
+          "text": "Above Average Condition"
+        }
+      ],
+      "positive": [
+        {
+          "field": "irpm_worksheet.pd_safety_organization_debit",
+          "max": 5,
+          "note": "irpm_worksheet.pd_safety_organization_justification",
+          "text": "Below Average Protection"
+        },
+        {
+          "field": "irpm_worksheet.pd_management_debit",
+          "max": 5,
+          "note": "irpm_worksheet.pd_management_justification",
+          "text": "Below Average Property Management"
+        },
+        {
+          "field": "irpm_worksheet.pd_equipment_debit",
+          "max": 10,
+          "note": "irpm_worksheet.pd_equipment_justification",
+          "text": "Below Average Equipment"
+        },
+        {
+          "field": "irpm_worksheet.pd_employees_debit",
+          "max": 5,
+          "note": "irpm_worksheet.pd_employees_justification",
+          "text": "Below Average Condition"
+        }
+      ]
     }
   ]
 }

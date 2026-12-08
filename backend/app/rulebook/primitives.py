@@ -104,6 +104,21 @@ def to_number(val: Any) -> float | int | None:
     return int(f) if f.is_integer() else round(f, 2)
 
 
+def parse_limit(val: Any) -> tuple[float, float] | None:
+    """Coverage limit as ``(per person, per accident)`` dollars, or None.
+
+    A split limit is quoted in thousands (``100/300`` = $100,000 / $300,000,
+    ``1,000/1,000``); a single amount (``300,000``, ``500``) applies to both.
+    Text without a number (``No Coverage``) gives None.
+    """
+    text = str(val or "").strip()
+    if text.count("/") == 1:
+        person, accident = (to_number(part) for part in text.split("/"))
+        return None if person is None or accident is None else (person * 1000, accident * 1000)
+    amount = to_number(text)
+    return None if amount is None else (amount, amount)
+
+
 def find_col(row: dict, *keywords: str) -> str | None:
     """First key whose lowercase form contains ALL keyword substrings."""
     for key in row:
@@ -241,6 +256,22 @@ def spread_pick(
     if not pool:
         return None
     return pool[(int(seed) + int(index)) % len(pool)]
+
+
+def shuffled_pick(index: int, allowed: Sequence[Any], *, seed: int = 0) -> Any:
+    """Random-looking but reproducible pick of ``allowed`` for row ``index``.
+
+    The options are shuffled once per ``seed`` and then cycled, so consecutive
+    rows read as random while every option still appears once enough rows
+    exist. Same (index, allowed, seed) always returns the same option.
+    """
+    pool = list(allowed)
+    if not pool:
+        return None
+    rounds, position = divmod(int(index), len(pool))
+    order = pool[:]
+    random.Random(f"{seed}:{rounds}").shuffle(order)
+    return order[position]
 
 
 def column_seed(name: str) -> int:

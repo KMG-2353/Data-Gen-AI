@@ -178,31 +178,24 @@ def test_private_excel_text_cannot_become_an_output_formula(monkeypatch, tmp_pat
         main.sessions.pop("private-formula", None)
 
 
-def _with_premium(generated):
-    generated["Premium screen"] = {
-        "original_headers": ["Test Case No", "Year", "Make/Model", "Style", "Bodily Injury"],
-        "unique_headers": ["Test Case No", "Year", "Make/Model", "Style", "Bodily Injury"],
-        "data": [{"Test Case No": f"TS-01-{step:02d}-{detail:02d}", "Year": "1999", "Make/Model": "llm",
-                  "Style": "llm", "Bodily Injury": "100/300"} for step in range(1, 5) for detail in (1, 2)],
+def _with_irpm(generated):
+    generated["IRPM Worksheet"] = {
+        "original_headers": ["Test Case No", "IRPM Transaction", "LC Management Credit"],
+        "unique_headers": ["Test Case No", "IRPM Transaction", "LC Management Credit"],
+        "data": [{"Test Case No": f"TS-01-{step:02d}", "IRPM Transaction": "Yes", "LC Management Credit": "10"}
+                 for step in range(1, 5)],
     }
     return generated
 
 
-def test_premium_screen_vehicle_details_come_from_the_same_source_vehicle(tmp_path):
+def test_sheets_without_private_fields_pass_through_unchanged(tmp_path):
+    # Only Policy, Driver and Vehicle take private values.
     _source(tmp_path)
-    source = tmp_path / "MCA" / "MCA LIC, VIN NUM 1.xlsx"
-    book = load_workbook(source)
-    book["Veh"]["E3"] = "Second Model"
-    book.save(source)
-    result, sourced = apply_mca_local_data(_with_premium(_generated()), tmp_path)
-    vehicle, premium = result["Vehicle"]["data"], result["Premium screen"]["data"]
-    for veh_row, prem_row in zip(vehicle, premium):
-        assert veh_row["Test Case"] == prem_row["Test Case No"]
-        assert prem_row["Make/Model"] == veh_row["Make/Model"]
-    assert [row["Make/Model"] for row in premium[:2]] == ["Private Model", "Second Model"]
-    assert all(row["Year"] == "2020" and row["Style"] == "Sedan" for row in premium)
-    assert all(row["Bodily Injury"] == "100/300" for row in premium)  # non-vehicle columns untouched
-    assert sourced["Premium screen"] == {"Year", "Make/Model", "Style"}
+    generated = _with_irpm(_generated())
+    result, sourced = apply_mca_local_data(generated, tmp_path)
+    assert result["IRPM Worksheet"]["data"] == generated["IRPM Worksheet"]["data"]
+    assert result["IRPM Worksheet"]["data"] is not generated["IRPM Worksheet"]["data"]
+    assert "IRPM Worksheet" not in sourced
 
 
 def test_whole_number_floats_are_written_exactly_as_in_the_sheet(tmp_path):
@@ -213,12 +206,15 @@ def test_whole_number_floats_are_written_exactly_as_in_the_sheet(tmp_path):
     book["Veh"]["C2"] = 123456.0
     book["Veh"]["H2"] = 2108.0
     book.save(source)
-    result, _ = apply_mca_local_data(_with_premium(_generated()), tmp_path)
+    generated = _generated()
+    for name in ("original_headers", "unique_headers"):
+        generated["Vehicle"][name].append("Year")
+    result, _ = apply_mca_local_data(generated, tmp_path)
     assert result["Vehicle"]["data"][0]["Zip"] == "02108"
-    assert result["Premium screen"]["data"][0]["Year"] == "2020"
+    assert result["Vehicle"]["data"][0]["Year"] == "2020"
 
 
-def test_private_merge_cannot_put_a_non_dropdown_value_in_vehicle_type(tmp_path):
+def test_private_merge_keeps_template_dropdown_picks_over_source_values(tmp_path):
     from app.rulebook.configured import active_rulebook, keep_dropdowns
     _source(tmp_path)
     source = tmp_path / "MCA" / "MCA LIC, VIN NUM 1.xlsx"
@@ -233,6 +229,66 @@ def test_private_merge_cannot_put_a_non_dropdown_value_in_vehicle_type(tmp_path)
     merged, _ = apply_mca_local_data(generated, tmp_path)
     result = keep_dropdowns(active_rulebook("MCA"), merged, generated)
     types = [row["Type"] for row in result["Vehicle"]["data"]]
-    assert types[0] == "Private Passenger"            # source "Car" is not an option -> keep generated
-    assert types[1] == "Truck"                        # source "truck" -> canonical option
+    # Type is a randomized template dropdown: the generated pick always wins,
+    # even when the source value ("truck") is itself a valid option.
+    assert types == ["Private Passenger"] * len(types)
     assert result["Vehicle"]["data"][0]["VIN"] == "1HGCM82633A000000"   # non-dropdown fields still sourced
+
+
+def test_s_series_non_suspended_licenses_are_used_first(tmp_path):
+    # 2026-11-10 review: the portal's RMV lookup accepts S-series licenses without errors.
+    _source(tmp_path)
+    source = tmp_path / "MCA" / "MCA LIC, VIN NUM 1.xlsx"
+    book = load_workbook(source)
+    driver = book["Driver"]
+    driver.append(["SUSP S DRIVER", "Susp", "S", "Driver", "01011991", "35", "M", "S11111111", "MA", "Y"])
+    driver.append(["GOOD S DRIVER", "Good", "S", "Driver", "01011992", "34", "F", "S22222222", "MA", "N"])
+    book.save(source)
+    result, _ = apply_mca_local_data(_generated(), tmp_path)
+    assert {row["License Number"] for row in result["Driver"]["data"]} == {"S22222222"}
+    assert {row["Full Name"] for row in result["Driver"]["data"]} == {"GOOD S DRIVER"}
+
+
+def test_named_insured_keeps_the_generated_primary_secondary_or_none(tmp_path):
+    # 2026-12-08 call: Driver Named Insured is Primary / Secondary / None, never the insured's name.
+    _source(tmp_path)
+    generated = _generated()
+    for row in generated["Driver"]["data"]:
+        row["Named Insured"] = "Primary"
+    result, sourced = apply_mca_local_data(generated, tmp_path)
+    assert {row["Named Insured"] for row in result["Driver"]["data"]} == {"Primary"}
+    assert "Named Insured" not in sourced["Driver"]
+    assert "Private Insured" not in str(result["Driver"]["data"])
+
+
+def _vins(root, start):
+    result, _ = apply_mca_local_data(_generated(), root, vehicle_start=start)
+    return [row["VIN"] for row in result["Vehicle"]["data"][:2]]
+
+
+def test_vehicle_records_rotate_by_export_start_and_wrap(tmp_path):
+    # 2026-12-08 call (6:55): "try to change the VIN numbers often" - each export starts at its own record.
+    _source(tmp_path, vehicle_count=5)
+    assert _vins(tmp_path, 0) == ["1HGCM82633A000000", "1HGCM82633A000001"]
+    assert _vins(tmp_path, 3) == ["1HGCM82633A000003", "1HGCM82633A000004"]
+    assert _vins(tmp_path, 4) == ["1HGCM82633A000004", "1HGCM82633A000000"]  # wraps, still two records
+    assert _vins(tmp_path, 9) == _vins(tmp_path, 4)
+
+
+def test_mca_download_starts_vehicle_records_at_the_session_seed(monkeypatch, tmp_path):
+    _source(tmp_path, vehicle_count=5)
+    monkeypatch.setenv("LOCAL_AUTO_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("LOCAL_AUTO_DATA_TOKEN", "synthetic-local-export-key-1234567890")
+    client = TestClient(main.app, base_url="http://127.0.0.1", client=("127.0.0.1", 50000),
+                        headers={"Origin": "http://localhost:5173",
+                                 "X-Local-Data-Token": "synthetic-local-export-key-1234567890"})
+    first_vins = []
+    for name, seed in (("private-seed-a", 2), ("private-seed-b", 13)):
+        main.sessions[name] = {"policy_type": "MCA", "generated_data_by_sheet": _generated(), "dropdown_seed": seed}
+        try:
+            response = client.get(f"/api/download/{name}")
+            assert response.status_code == 200, response.text
+            first_vins.append(load_workbook(BytesIO(response.content))["Vehicle"]["B2"].value)
+        finally:
+            main.sessions.pop(name, None)
+    assert first_vins == ["1HGCM82633A000002", "1HGCM82633A000003"]  # 13 % 5 == 3

@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from openpyxl import load_workbook, Workbook
 from io import BytesIO
+import secrets
 import uuid
 import os
 from ipaddress import ip_address
@@ -29,10 +30,16 @@ from app.policies.auto_template import (
 )
 from app.rulebook import config as rb_config
 from app.rulebook.configured import (
-    RulebookError, active_rulebook, apply_rulebook, available_rulebooks,
+    RulebookError, active_rulebook, apply_links, apply_rulebook, available_rulebooks,
     keep_dropdowns, prompt_constraints, rulebook_for_filename, validate_template,
 )
 from app.rulebook.profiles import select_profile
+from app.rulebook.scenario_overrides import (
+    apply_overrides as _apply_scenario_overrides,
+    override_prompt as _scenario_override_prompt,
+    parse_overrides as _parse_scenario_overrides,
+    verify_overrides as _verify_scenario_overrides,
+)
 from app.rulebook.scenario import parse_scenarios
 from app.rulebook.variety import enforce_address_consistency, enforce_variety_fields
 from app.rulebook.primitives import US_STATES_DC
@@ -160,6 +167,7 @@ async def upload_file(file: UploadFile = File(...)):
         # Extract headers from first row of all sheets
         headers_by_sheet = {}       # original names (for display & Excel output)
         unique_headers_by_sheet = {} # deduplicated names (for LLM)
+        hidden_sheets = []           # sheets the template hides stay hidden in the export
         for sheet in workbook.worksheets:
             original_headers = []
             for cell in sheet[1]:
@@ -184,6 +192,8 @@ async def upload_file(file: UploadFile = File(...)):
                 sheet_title = _ims_canonical_sheet_name(sheet_title)
             headers_by_sheet[sheet_title] = original_headers
             unique_headers_by_sheet[sheet_title] = unique_headers
+            if sheet.sheet_state != "visible":
+                hidden_sheets.append(sheet_title)
 
         if not headers_by_sheet:
             raise HTTPException(status_code=400, detail="No headers found in any sheet")
@@ -229,6 +239,7 @@ async def upload_file(file: UploadFile = File(...)):
             "policy_type": detected_policy_type,
             "formula_templates_by_sheet": formula_templates_by_sheet,
             "row_patterns_by_sheet": row_patterns_by_sheet,
+            "hidden_sheets": hidden_sheets,
         }
 
         return {
@@ -259,6 +270,10 @@ async def generate_data(request: dict):
     state_selection: list[str] = request.get("state_selection", [])  # e.g. ["CA", "TX"]
     driver_count: int | None = request.get("driver_count")   # PAP: user-selected driver count
     vehicle_count: int | None = request.get("vehicle_count")  # PAP: user-selected vehicle count
+    # Optional per-scenario pinned values (configured LOBs only), e.g. from the
+    # Quin-scnerio skill: [{"scenario": 1, "field": "vehicle.type", "value": "Truck",
+    # "transactions": ["Issue From Quote"], "details": [2]}]. Validated against the rulebook.
+    raw_scenario_overrides = request.get("scenario_overrides") or []
 
     if session_id not in sessions:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -313,6 +328,16 @@ async def generate_data(request: dict):
     if book is not None:
         try:
             validate_template(book, filename, original_headers_by_sheet)
+        except RulebookError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+    scenario_overrides: tuple = ()
+    scenario_override_warnings: list[str] = []
+    if raw_scenario_overrides:
+        if book is None or not isinstance(raw_scenario_overrides, list):
+            raise HTTPException(status_code=422, detail="scenario_overrides need a configured LOB rulebook and must be a list")
+        try:
+            scenario_overrides, scenario_override_warnings = _parse_scenario_overrides(
+                book, raw_scenario_overrides, scenario_count=row_count)
         except RulebookError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
     auto_policy_profile = getattr(handler, "auto_policy_profile", None)
@@ -378,6 +403,10 @@ async def generate_data(request: dict):
             count_hints.append(f"MCA VEHICLE COUNT: {vehicle_count}.")
         if count_hints:
             augmented_special = "\n".join(count_hints + [augmented_special]).strip()
+    if scenario_overrides:
+        # Dual-emit: the model sees the pinned values; enforcement happens below.
+        augmented_special = "\n".join(
+            part for part in (augmented_special, _scenario_override_prompt(book, scenario_overrides)) if part)
 
     # Rulebook engine: select the profile (via existing detection) and parse any
     # scenarios from the special instructions. The handlers self-parse the same
@@ -499,6 +528,21 @@ async def generate_data(request: dict):
                 previous_sheets_data=previous_sheets_data if previous_sheets_data else None,
             )
 
+            # Scenario overrides land before downstream sheets read this one
+            # (e.g. a Policy coverage flag decides whether its coverage tab is
+            # cleared). The idempotent post-process runs once more so code
+            # hooks (policy-date alignment, coverage clearing) see the pins.
+            if scenario_overrides and data:
+                pinned_view = {**previous_sheets_data, sheet_name: data}
+                pinned_cells = _apply_scenario_overrides(book, pinned_view, scenario_overrides)
+                if any(sheet == sheet_name for sheet, _, _ in pinned_cells):
+                    data = handler.post_process(
+                        rows=pinned_view[sheet_name],
+                        sheet_name=sheet_name,
+                        special_instruction=augmented_special,
+                        previous_sheets_data=previous_sheets_data if previous_sheets_data else None,
+                    )
+
             # UI-selected Personal Auto is independent of filename/header routing.
             # Apply the linked vehicle identity rule to any uploaded workbook that
             # exposes a VIN column. MPA already applies the same rule in its handler.
@@ -616,12 +660,26 @@ async def generate_data(request: dict):
         }
 
         if book is not None:
+            # Fresh per generation so randomized dropdowns differ run to run;
+            # stored on the session so an output can be reproduced.
+            dropdown_seed = secrets.randbelow(1_000_000)
+            rule_conflicts: list[dict] = []
             generated_data_by_sheet = apply_rulebook(
                 book, generated_data_by_sheet,
                 driver_count=driver_count or 1, vehicle_count=vehicle_count or 1,
+                seed=dropdown_seed, overrides=scenario_overrides,
+                conflicts=rule_conflicts if scenario_overrides else None,
             )
             sessions[session_id]["rulebook_version"] = book.version
+            sessions[session_id]["dropdown_seed"] = dropdown_seed
             sessions[session_id]["rulebook_digest"] = book.digest
+
+        scenario_override_report = (
+            _verify_scenario_overrides(book, generated_data_by_sheet, scenario_overrides)
+            if scenario_overrides else []
+        )
+        scenario_rule_conflicts = rule_conflicts if book is not None and scenario_overrides else []
+        sessions[session_id]["scenario_override_report"] = scenario_override_report
 
         # Store generated data in session
         sessions[session_id]["generated_data_by_sheet"] = generated_data_by_sheet
@@ -632,6 +690,11 @@ async def generate_data(request: dict):
             "row_count_per_sheet": row_count,
             "scenario_insured_count": scenario_insured_count,
             "scenario_adjustments": scenario_adjustments,
+            "scenario_overrides": {
+                "warnings": scenario_override_warnings,
+                "results": scenario_override_report,
+                "rule_conflicts": scenario_rule_conflicts,
+            },
             "status": "complete"
         }
     except RulebookError as e:
@@ -654,7 +717,9 @@ async def download_excel(session_id: str, request: Request):
         raise HTTPException(status_code=400, detail="No generated data found")
 
     generated_data_by_sheet = session["generated_data_by_sheet"]
-    sourced_fields: dict[str, frozenset[str]] = {}
+    # A caller that merged private records itself (the scenario runner) marks
+    # them so they are still written as literal text without template formulas.
+    sourced_fields: dict[str, frozenset[str]] = dict(session.get("sourced_fields") or {})
     local_root = os.getenv("LOCAL_AUTO_DATA_DIR", "").strip()
     if session.get("policy_type") == "MCA" and local_root:
         if not _local_private_export_request(request):
@@ -666,13 +731,20 @@ async def download_excel(session_id: str, request: Request):
         if not compare_digest(supplied_token, export_token):
             raise HTTPException(status_code=401, detail="Private MCA export key required")
         try:
+            # The generation's dropdown seed starts the vehicle records, so each new
+            # generation exports different VINs and a repeat download the same ones.
             merged, sourced_fields = apply_mca_local_data(
-                generated_data_by_sheet, Path(local_root)
+                generated_data_by_sheet, Path(local_root),
+                vehicle_start=int(session.get("dropdown_seed") or 0),
             )
         except LocalAutoDataError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         book = active_rulebook("MCA")
-        generated_data_by_sheet = keep_dropdowns(book, merged, generated_data_by_sheet) if book else merged
+        # Re-join sheets after the merge so copied values (License # / FEIN,
+        # vehicle owner) match the private driver records actually exported.
+        generated_data_by_sheet = (
+            apply_links(book, keep_dropdowns(book, merged, generated_data_by_sheet)) if book else merged
+        )
 
     # Create Excel workbook
     workbook = Workbook()
@@ -715,6 +787,14 @@ async def download_excel(session_id: str, request: Request):
                 except:
                     pass
             sheet.column_dimensions[column_letter].width = min(max_length + 2, 50)
+
+    # Keep the template's hidden sheets hidden (e.g. MCA Hired Vehicle beside Hired
+    # Vehicle Coverage), but never hide every sheet: Excel needs one visible.
+    hidden = {name[:31] for name in session.get("hidden_sheets", ())}
+    if any(sheet.title not in hidden for sheet in workbook.worksheets):
+        for sheet in workbook.worksheets:
+            if sheet.title in hidden:
+                sheet.sheet_state = "hidden"
 
     if not sourced_fields:
         apply_formula_templates(workbook, session.get("formula_templates_by_sheet", {}))

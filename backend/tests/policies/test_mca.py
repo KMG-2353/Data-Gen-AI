@@ -122,10 +122,12 @@ def test_mca_generate_uses_selected_detail_count_and_validates_it(monkeypatch):
             "lob_selection": ["Commercial Auto Package"],
         })
         assert valid.status_code == 200, valid.text
-        assert [call["row_count_override"] for call in calls] == [8, 24]
+        # 3 drivers + the position a later transaction adds or deletes (rulebook detail_changes);
+        # this template has no Transactions/Transaction column, so that position is dropped again.
+        assert [call["row_count_override"] for call in calls] == [10, 40]
         rows = main.sessions["mca-counts"]["generated_data_by_sheet"]["Driver"]["data"]
         assert [row["Test Case #"] for row in rows[:3]] == [f"TS-01-01-{i:02d}" for i in range(1, 4)]
-        assert rows[-1]["Test Case #"] == "TS-02-04-03"
+        assert rows[-1]["Test Case #"] == "TS-02-05-03"
     finally:
         main.sessions.pop("mca-counts", None)
 
@@ -133,27 +135,28 @@ def test_mca_generate_uses_selected_detail_count_and_validates_it(monkeypatch):
 def test_mca_policy_expands_scenarios_into_reference_transaction_paths():
     handler = get_handler("MCA")
     count, _ = handler.build_sheet_context("Policy", None, None, 2)
-    assert count == 8
-    rows = [{"Test Case No": "wrong", "Transaction Type": "wrong", "Policy Change": "wrong", "Driver Change": "wrong", "Vehicle Change": "wrong", "Effective Date(mmddyyyy)": "10/19/2026"} for _ in range(8)]
+    assert count == 10
+    rows = [{"Test Case No": "wrong", "Transaction Type": "wrong", "Policy Change": "wrong", "Driver Change": "wrong", "Vehicle Change": "wrong", "Effective Date(mmddyyyy)": "10/19/2026"} for _ in range(10)]
     result = handler.post_process(rows, "Policy", "")
     assert [row["Test Case No"] for row in result] == [
-        "TS-01-01", "TS-01-02", "TS-01-03", "TS-01-04",
-        "TS-02-01", "TS-02-02", "TS-02-03", "TS-02-04",
+        "TS-01-01", "TS-01-02", "TS-01-03", "TS-01-04", "TS-01-05",
+        "TS-02-01", "TS-02-02", "TS-02-03", "TS-02-04", "TS-02-05",
     ]
     assert [row["Transaction Type"] for row in result] == [
-        "New Business", "Endorsement", "Cancellation", "Reinstatement",
-        "New Business", "Endorsement", "Cancellation", "Add From Cancel",
+        # path_cycle (2026-11-30 call): test case 2 takes the endorsement path, not a cancellation.
+        "Issue From Quote", "New Business", "Endorsement", "Cancellation", "Reinstatement",
+        "Issue From Quote", "New Business", "Endorsement", "Endorsement", "Retroactive",
     ]
-    assert [row["Policy Change"] for row in result] == ["Yes", "No", "No", "No"] * 2
+    assert [row["Policy Change"] for row in result] == ["Yes", "No", "No", "No", "No"] * 2
     assert all(row["Effective Date(mmddyyyy)"] == "10192026" for row in result)
 
 
 def test_mca_transaction_and_scenario_tabs_have_distinct_cardinality():
     handler = get_handler("MCA")
-    policies = handler.post_process([{"Test Case No": "x", "Transaction Type": "x"} for _ in range(8)], "Policy", "")
+    policies = handler.post_process([{"Test Case No": "x", "Transaction Type": "x"} for _ in range(10)], "Policy", "")
     for sheet in ("Summary", "Drive Other Car", "Hired Vehicle Coverage", "Non Owned Vehicle", "NONOWN-PRTNR", "Underwriter Questionaire", "Company Information"):
         count, _ = handler.build_sheet_context(sheet, policies, None, 2)
-        assert count == 8, sheet
+        assert count == 10, sheet
     for sheet in ("Hired Vehicle", "Non-Owned Vehicle", "Application"):
         count, _ = handler.build_sheet_context(sheet, policies, None, 2)
         assert count == 2, sheet
@@ -163,12 +166,12 @@ def test_mca_transaction_and_scenario_tabs_have_distinct_cardinality():
 
 def test_mca_detail_ids_align_to_policy_transaction_and_selected_count():
     handler = get_handler("MCA")
-    policies = handler.post_process([{"Test Case No": "x", "Transaction Type": "x"} for _ in range(4)], "Policy", "")
+    policies = handler.post_process([{"Test Case No": "x", "Transaction Type": "x"} for _ in range(5)], "Policy", "")
     instruction = "MCA DRIVER COUNT: 2. MCA VEHICLE COUNT: 1."
-    assert handler.build_sheet_context("Driver", policies, None, 1, instruction)[0] == 8
-    rows = [{"Test Case": "wrong", "Transaction Type": "wrong", "VIN": str(index)} for index in range(4)]
+    assert handler.build_sheet_context("Driver", policies, None, 1, instruction)[0] == 10
+    rows = [{"Test Case": "wrong", "Transaction Type": "wrong", "VIN": str(index)} for index in range(5)]
     result = handler.post_process(rows, "Vehicle", instruction, {"Policy": policies})
-    assert [row["Test Case"] for row in result] == [f"TS-01-{step:02d}-01" for step in range(1, 5)]
+    assert [row["Test Case"] for row in result] == [f"TS-01-{step:02d}-01" for step in range(1, 6)]
     assert [row["Transaction Type"] for row in result] == [row["Transaction Type"] for row in policies]
 
 
@@ -179,37 +182,39 @@ def test_mca_coverage_keeps_no_transaction_rows_without_invented_details():
         {"Test Case No": "x", "Hired Vehicle Coverage?": "No"},
         {"Test Case No": "x", "Hired Vehicle Coverage?": "No"},
         {"Test Case No": "x", "Hired Vehicle Coverage?": "No"},
+        {"Test Case No": "x", "Hired Vehicle Coverage?": "No"},
     ], "Policy", "")
-    rows = [{"Test Case #": "bad", "Transaction": "bad", "Bodily Injury": "invented"} for _ in range(4)]
+    rows = [{"Test Case #": "bad", "Transaction": "bad", "Bodily Injury": "invented"} for _ in range(5)]
     result = handler.post_process(rows, "Hired Vehicle Coverage", "", {"Policy": policies})
-    assert [row["Transaction"] for row in result] == ["Yes", "No", "No", "No"]
-    assert [row["Bodily Injury"] for row in result] == ["invented", "", "", ""]
+    assert [row["Transaction"] for row in result] == ["Add", "", "", "", ""]
+    assert [row["Bodily Injury"] for row in result] == ["invented", "", "", "", ""]
     assert [row["Test Case #"] for row in result] == [row["Test Case No"] for row in policies]
 
 
-def test_mca_new_business_transaction_yes_even_without_policy_coverage_flag():
+def test_mca_coverage_tab_transaction_blank_without_policy_coverage_flag():
+    """2026-11-30 call: "No in the policy screen, but here it is Yes" - no Add without the Policy flag."""
     handler = get_handler("MCA")
-    policy = handler.post_process([{"Test Case No": "x"} for _ in range(8)], "Policy", "")
-    rows = [{"Test Case #": "x", "Transaction": "x", "Loss Payee Name": "invented"} for _ in range(8)]
+    policy = handler.post_process([{"Test Case No": "x"} for _ in range(10)], "Policy", "")
+    rows = [{"Test Case #": "x", "Transaction": "x", "Loss Payee Name": "invented"} for _ in range(10)]
     result = handler.post_process(rows, "Hired Vehicle Coverage", "", {"Policy": policy})
-    assert [row["Transaction"] for row in result] == ["Yes", "No", "No", "No"] * 2
+    assert [row["Transaction"] for row in result] == [""] * 10
     assert all(row["Loss Payee Name"] == "" for row in result)
 
 
 def test_mca_policy_effective_date_reused_within_each_scenario():
     handler = get_handler("MCA")
     rows = [{"Test Case No": "x", "Effective Date(mmddyyyy)": "10/19/2026"}] + [
-        {"Test Case No": "x", "Effective Date(mmddyyyy)": "1/1/2027"} for _ in range(3)
+        {"Test Case No": "x", "Effective Date(mmddyyyy)": "1/1/2027"} for _ in range(4)
     ] + [{"Test Case No": "x", "Effective Date(mmddyyyy)": "10/20/2026"}] + [
-        {"Test Case No": "x", "Effective Date(mmddyyyy)": "1/1/2027"} for _ in range(3)
+        {"Test Case No": "x", "Effective Date(mmddyyyy)": "1/1/2027"} for _ in range(4)
     ]
     result = handler.post_process(rows, "Policy", "")
-    assert [row["Effective Date(mmddyyyy)"] for row in result] == ["10192026"] * 4 + ["10202026"] * 4
+    assert [row["Effective Date(mmddyyyy)"] for row in result] == ["10192026"] * 5 + ["10202026"] * 5
 
 
 def test_mca_scenario_placeholder_tabs_keep_only_ids():
     handler = get_handler("MCA")
-    policy = handler.post_process([{"Test Case No": "x"} for _ in range(8)], "Policy", "")
+    policy = handler.post_process([{"Test Case No": "x"} for _ in range(10)], "Policy", "")
     source = [{"Test Case No": "x", "Transaction": "Yes", "Bodily Injury": "provided"} for _ in range(2)]
     hired = handler.post_process(source, "Hired Vehicle", "", {"Policy": policy})
     assert hired == [
@@ -228,49 +233,49 @@ def test_mca_scenario_placeholder_tabs_keep_only_ids():
     ]
 
 
-def test_mca_coverage_first_new_business_keeps_details_second_blank_does_not():
+def test_mca_coverage_first_issue_from_quote_keeps_details_second_blank_does_not():
     handler = get_handler("MCA")
     source = [
         {"Test Case No": "x", "Hired Vehicle Coverage?": "Yes"},
-        *({"Test Case No": "x", "Hired Vehicle Coverage?": "No"} for _ in range(3)),
-        *({"Test Case No": "x", "Hired Vehicle Coverage?": ""} for _ in range(4)),
+        *({"Test Case No": "x", "Hired Vehicle Coverage?": "No"} for _ in range(4)),
+        *({"Test Case No": "x", "Hired Vehicle Coverage?": ""} for _ in range(5)),
     ]
     policy = handler.post_process(source, "Policy", "")
-    rows = [{"Test Case #": "x", "Transaction": "x", "Loss Payee Name": "Provided"} for _ in range(8)]
+    rows = [{"Test Case #": "x", "Transaction": "x", "Loss Payee Name": "Provided"} for _ in range(10)]
     result = handler.post_process(rows, "Hired Vehicle Coverage", "", {"Policy": policy})
-    assert [row["Transaction"] for row in result] == ["Yes", "No", "No", "No"] * 2
-    assert [row["Loss Payee Name"] for row in result] == ["Provided", "", "", "", "", "", "", ""]
+    assert [row["Transaction"] for row in result] == ["Add"] + [""] * 9
+    assert [row["Loss Payee Name"] for row in result] == ["Provided"] + [""] * 9
 
 
 def test_mca_drive_other_car_preserves_vehicle_coverages_across_transactions():
     handler = get_handler("MCA")
-    policy = handler.post_process([{"Test Case No": "x", "Drive Other Car Coverage?": ""} for _ in range(8)], "Policy", "")
+    policy = handler.post_process([{"Test Case No": "x", "Drive Other Car Coverage?": ""} for _ in range(10)], "Policy", "")
     rows = [
         {"Test Case #": "bad", "Transaction": "bad", "Collision": 500, "Comprehensive": 500, "Bodily Injury": "invented"}
-        for _ in range(4)
+        for _ in range(5)
     ] + [
         {"Test Case #": "bad", "Transaction": "bad", "Collision": "No Coverage", "Comprehensive": "No Coverage", "Bodily Injury": "invented"}
-        for _ in range(4)
+        for _ in range(5)
     ]
     result = handler.post_process(rows, "Drive Other Car", "", {"Policy": policy})
-    assert [row["Transaction"] for row in result] == ["Yes", "No", "No", "No"] * 2
-    assert [row["Collision"] for row in result] == [500] * 4 + ["No Coverage"] * 4
-    assert [row["Comprehensive"] for row in result] == [500] * 4 + ["No Coverage"] * 4
+    assert [row["Transaction"] for row in result] == [""] * 10  # no Policy DOC flag, so no Add
+    assert [row["Collision"] for row in result] == [500] * 5 + ["No Coverage"] * 5
+    assert [row["Comprehensive"] for row in result] == [500] * 5 + ["No Coverage"] * 5
     assert all(row["Bodily Injury"] == "" for row in result)
 
 
-def test_mca_nonown_partner_first_new_business_keeps_details_without_policy_flag():
+def test_mca_nonown_partner_first_issue_from_quote_keeps_details_without_policy_flag():
     handler = get_handler("MCA")
-    policy = handler.post_process([{"Test Case No": "x", "NONOWN-PRTNR": ""} for _ in range(4)], "Policy", "")
-    rows = [{"Test Case #": "bad", "Transaction": "bad", "Loss Payee Name": "Provided"} for _ in range(4)]
+    policy = handler.post_process([{"Test Case No": "x", "NONOWN-PRTNR": ""} for _ in range(5)], "Policy", "")
+    rows = [{"Test Case #": "bad", "Transaction": "bad", "Loss Payee Name": "Provided"} for _ in range(5)]
     result = handler.post_process(rows, "NONOWN-PRTNR", "", {"Policy": policy})
-    assert [row["Transaction"] for row in result] == ["Yes", "No", "No", "No"]
-    assert [row["Loss Payee Name"] for row in result] == ["Provided", "", "", ""]
+    assert [row["Transaction"] for row in result] == ["Add", "", "", "", ""]  # the rulebook checks the flag
+    assert [row["Loss Payee Name"] for row in result] == ["Provided", "", "", "", ""]
 
 
 def test_mca_non_owned_scenario_keeps_only_reference_payee_fields():
     handler = get_handler("MCA")
-    policy = handler.post_process([{"Test Case No": "x"} for _ in range(8)], "Policy", "")
+    policy = handler.post_process([{"Test Case No": "x"} for _ in range(10)], "Policy", "")
     row = {
         "Test Case #": "wrong", "Bodily Injury": "invented", "Property Damage": "invented",
         "Auto Loan/Lease": "Yes", "Loss Payee Type": "Loss Payee",
@@ -289,37 +294,38 @@ def test_mca_non_owned_scenario_keeps_only_reference_payee_fields():
 
 def test_mca_unclassified_sheet_passes_through_instead_of_failing_generation():
     handler = get_handler("MCA")
-    policies = handler.post_process([{"Test Case No": "x", "Transaction Type": "x"} for _ in range(4)], "Policy", "")
+    policies = handler.post_process([{"Test Case No": "x", "Transaction Type": "x"} for _ in range(5)], "Policy", "")
     rows = [{"Test Case No": "x", "Year": "2020"} for _ in range(5)]
     assert handler.detect_sheet_type("Rating Notes") == "unknown"
     assert handler.build_sheet_context("Rating Notes", policies, None, 5)[0] == 5
     assert handler.post_process(rows, "Rating Notes", "", {"Policy": policies}) == rows
 
 
-def test_mca_premium_screen_rows_follow_selected_vehicle_count():
+def test_mca_irpm_worksheet_is_a_transaction_sheet():
+    """Template rev 7 (2026-11-18): one row per transaction, Test Case No = the transaction ID."""
     handler = get_handler("MCA")
-    policies = handler.post_process([{"Test Case No": "x", "Transactions": "x"} for _ in range(4)], "Policy", "")
+    policies = handler.post_process([{"Test Case No": "x", "Transactions": "x"} for _ in range(5)], "Policy", "")
     instruction = "MCA DRIVER COUNT: 3. MCA VEHICLE COUNT: 2."
-    assert handler.build_sheet_context("Premium screen", policies, None, 5, instruction)[0] == 8
-    rows = [{"Test Case No": "x", "Transactions": "x", "Year": str(i)} for i in range(8)]
-    result = handler.post_process(rows, "Premium screen", instruction, {"Policy": policies})
-    assert [row["Test Case No"] for row in result] == [
-        f"TS-01-{step:02d}-{vehicle:02d}" for step in range(1, 5) for vehicle in (1, 2)]
-    assert [row["Transactions"] for row in result][::2] == [row["Transactions"] for row in policies]
+    assert handler.detect_sheet_type("IRPM Worksheet") == "transaction"
+    assert handler.build_sheet_context("IRPM Worksheet", policies, None, 5, instruction)[0] == 5
+    rows = [{"Test Case No": "x", "Transactions": "x", "IRPM Transaction": "Yes"} for _ in range(5)]
+    result = handler.post_process(rows, "IRPM Worksheet", instruction, {"Policy": policies})
+    assert [row["Test Case No"] for row in result] == [f"TS-01-{step:02d}" for step in range(1, 6)]
+    assert [row["Transactions"] for row in result] == [row["Transactions"] for row in policies]
 
 
 def test_mca_coverage_clearing_keeps_renamed_transactions_column():
     handler = get_handler("MCA")
     policies = handler.post_process([{"Test Case No": "x", "Transactions": "x", "Drive Other Car Coverage?": "Yes"}
-                                     for _ in range(4)], "Policy", "")
-    rows = [{"Test Case No": "x", "Transactions": "x", "Transaction": "x", "Bodily Injury": "100"} for _ in range(4)]
+                                     for _ in range(5)], "Policy", "")
+    rows = [{"Test Case No": "x", "Transactions": "x", "Transaction": "x", "Bodily Injury": "100"} for _ in range(5)]
     result = handler.post_process(rows, "Hired Vehicle Coverage", "", {"Policy": policies})
     assert [row["Transactions"] for row in result] == [row["Transactions"] for row in policies]
-    assert [row["Bodily Injury"] for row in result] == ["", "", "", ""]
+    assert [row["Bodily Injury"] for row in result] == [""] * 5
 
 
 def test_revised_lifecycle_template_uploads_and_generates_every_sheet(monkeypatch):
-    """The 14-sheet revision (renamed IDs, Premium screen) must generate end to end."""
+    """The current lifecycle template (rev 7: IRPM Worksheet per transaction) must generate end to end."""
     import json
     from pathlib import Path
 
@@ -348,17 +354,20 @@ def test_revised_lifecycle_template_uploads_and_generates_every_sheet(monkeypatc
         sheets = main.sessions[session_id]["generated_data_by_sheet"]
         assert set(sheets) == set(snapshot["template"]["sheets"])
         policy = sheets["Policy"]["data"]
-        premium = sheets["Premium screen"]["data"]
-        assert len(policy) == 8 and len(premium) == 16
-        assert premium[0]["Test Case No"] == "TS-01-01-01" and premium[-1]["Test Case No"] == "TS-02-04-02"
-        assert [row["Transactions"] for row in premium[::2]] == [row["Transactions"] for row in policy]
-        assert [row["Driver Change"] for row in policy] == ["Yes", "No", "No", "No"] * 2
+        irpm = sheets["IRPM Worksheet"]["data"]
+        assert "Premium screen" not in sheets
+        assert len(policy) == 10 and len(irpm) == 10
+        assert [row["Test Case No"] for row in irpm] == [row["Test Case No"] for row in policy]
+        assert [row["Transactions"] for row in irpm] == [row["Transactions"] for row in policy]
+        # 2026-11-26: each Endorsement (and Add From Cancel) adds, edits or deletes a driver; test
+        # case 2 takes the two-endorsement Retroactive path (2026-11-30), so it changes twice.
+        assert [row["Driver Change"] for row in policy] == ["Yes", "No", "Yes", "No", "No", "Yes", "No", "Yes", "Yes", "No"]
     finally:
         main.sessions.pop(session_id, None)
 
 
 def test_vehicle_dropdowns_only_emit_quincy_screen_options(monkeypatch):
-    """Model output outside the Vehicle screen dropdowns is snapped onto the approved list."""
+    """Vehicle screen dropdowns are random picks from the approved template lists."""
     import json
     from pathlib import Path
 
@@ -395,9 +404,23 @@ def test_vehicle_dropdowns_only_emit_quincy_screen_options(monkeypatch):
         rows = main.sessions[session_id]["generated_data_by_sheet"]["Vehicle"]["data"]
         for header, allowed in dropdowns.items():
             assert all(row[header] in allowed for row in rows if row[header] != ""), header
-        assert {row["Collision"] for row in rows} == {"1,000"}
-        assert {row["Rental"] for row in rows} == {"$30/30 days"}
-        assert {row["Waiver"] for row in rows} == {"Yes"}
+        # Randomized template dropdowns: values come from the list, not the model,
+        # and spread across options instead of repeating one value.
+        # 2026-11-12: Size is on the Truck screen only; Secondary Class on Truck and Trailer.
+        filled_for = {"Use": {"Truck"}, "Trailer Use": {"Service/Utility Trailer"}, "Size": {"Truck"},
+                      "Radius": {"Truck", "Service/Utility Trailer"},
+                      "Secondary Class": {"Truck", "Service/Utility Trailer"}}  # blank for other Types
+        # Business Type/Description and Auto Plus left the Vehicle sheet in template rev 4 (2026-11-16).
+        assert not {"Business Description", "Business Type", "Auto Plus"} & set(rows[0])
+        freeform_only = {"FreeForm Type", "FreeForm Auto Plus", "FreeForm Rental"}  # blank unless a FreeForm vehicle
+        conditional = set(filled_for) | freeform_only | {"Loss Payee Type", "Loss Payee 2 Type"}
+        assert all(row[header] != "" for row in rows for header in dropdowns if header not in conditional)
+        for row in rows:
+            assert all((row[header] != "") == (row["Type"] in types) for header, types in filled_for.items()), row
+            assert (row["Loss Payee Type"] != "") == (row["Auto Loan/Lease"] == "Yes"), row
+            assert row["Loss Payee 2 Type"] == "" or row["Auto Loan/Lease"] == "Yes", row
+        assert len({row["Collision"] for row in rows}) > 1
+        assert len({row["Anti-Theft"] for row in rows}) > 1
         assert any('"Anti-Theft" must be exactly one of' in prompt for prompt in prompts)
     finally:
         main.sessions.pop(session_id, None)
