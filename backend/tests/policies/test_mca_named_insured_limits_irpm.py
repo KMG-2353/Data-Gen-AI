@@ -17,6 +17,13 @@ Source: "Call with Praveen Kumar" recording and transcript, 2026-12-08 (21m 51s)
   -40..+25 with Fleet Vehicles? Yes (5+ vehicles) and -40..0 without; a credit fills Safety Organization,
   Management, Equipment, Employees with up to 10 each, a debit fills 5 / 5 / 10 / 5; a category has a credit or a
   debit, never both; 0 leaves the worksheet empty; justifications are the portal's auto-filled texts.
+
+IRPM reference: irpm-credit-debit-allocation.docx (CMBP262U waterfall), given 2026-12-08 after the call:
+* Caps and order (section 1-2): credit 10 / 10 / 10 / 10, debit 5 / 5 / 10 / 5 over Protection, Property
+  Management, Equipment, Employee; justifications Above/Below Average Protection, Property Management, Equipment,
+  Condition (section 1); a debit adjustment is written with its sign, `+5%` (section 4 tables).
+* Decided with the user: a transaction never mixes a credit with a debit (TEXT12 would depend on which adjustment
+  is entered last), and a debit's risk judgment is the portal dropdown text, not the doc's TEXT12 wording.
 """
 from __future__ import annotations
 
@@ -33,8 +40,9 @@ CREDIT_NOTES = ("Above Average Protection", "Above Average Property Management",
                 "Above Average Condition")
 DEBIT_NOTES = ("Below Average Protection", "Below Average Property Management", "Below Average Equipment",
                "Below Average Condition")
-CREDIT_JUDGMENT = "Above underwriting standards, credit applied"
-DEBIT_JUDGMENT = "Below standard risk characteristic, debit applied"
+# v27 (2026-12-09): the IRPM requirement message's dropdown texts (user's choice).
+CREDIT_JUDGMENT = "Above Underwriting standards, credit applied."
+DEBIT_JUDGMENT = "Below standard risk characteristics, debit applied."
 SECTIONS = (("LC", "Liability IRPM Adjustment"), ("PD", "Physical Damage IRPM Adjustment"))
 PRIOR = ("Carrier", "Policy Number", "Expiration Date", "Expiring Premium")
 _BASE_STUB = review._stub_model
@@ -180,26 +188,24 @@ def _expected_split(total: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
 
 def _check_worksheet(rows, low: int, high: int) -> list[int]:
     totals = []
-    for row in rows:
-        if row["Transactions"] == "Cancellation":
-            assert all(row[header] == "" for header in row
-                       if header.endswith(("Adjustment", "Credit", "Debit", "Justification"))), _case(row)
-            continue
+    for row in rows:  # v27 (2026-12-09 call): a Cancellation repeats the previous transaction's values
         credited = debited = False
         for section, header in SECTIONS:
             total = _percent(row[header])
-            assert row[header] == f"{total}%" and low <= total <= high, (_case(row), header, row[header])
+            assert row[header] == (f"+{total}" if total > 0 else f"{total}"), (_case(row), header, row[header])
+            assert low <= total <= high, (_case(row), header, row[header])
             totals.append(total)
             credits, debits = _expected_split(total)
             for index, factor in enumerate(FACTORS):
                 credit, debit = row[f"{section} {factor} Credit"], row[f"{section} {factor} Debit"]
                 note = row[f"{section} {factor} Justification"]
-                assert credit == (f"{credits[index]}%" if credits[index] else ""), (_case(row), section, factor)
-                assert debit == (f"{debits[index]}%" if debits[index] else ""), (_case(row), section, factor)
+                assert credit == (f"{credits[index]}" if credits[index] else ""), (_case(row), section, factor)
+                assert debit == (f"{debits[index]}" if debits[index] else ""), (_case(row), section, factor)
                 assert note == (CREDIT_NOTES[index] if credits[index] else
                                 DEBIT_NOTES[index] if debits[index] else ""), (_case(row), section, factor)
             credited |= any(credits)
             debited |= any(debits)
+        assert not (credited and debited), _case(row)  # never a credit and a debit on one transaction
         judgment = CREDIT_JUDGMENT if credited else DEBIT_JUDGMENT if debited else ""
         assert row["I judge this risk to be"] == judgment, _case(row)
     return totals
@@ -216,3 +222,4 @@ def test_irpm_with_fleet_is_minus_40_to_plus_25_and_debits_split_5_5_10_5(fleet)
     assert {row["Fleet Vehicles?"] for row in fleet["Policy"]} == {"Yes"}
     totals = _check_worksheet(fleet["IRPM Worksheet"], -40, 25)
     assert max(totals) >= 11 and min(totals) < 0  # debits reach Equipment; credits still occur
+    assert any(row["Liability IRPM Adjustment"].startswith("+") for row in fleet["IRPM Worksheet"])

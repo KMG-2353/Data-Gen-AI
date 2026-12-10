@@ -25,8 +25,9 @@ from tests.policies.test_mca_review_rules import TEMPLATE, _stub_model
 PP, TRUCK, TRAILER = "Private Passenger", "Truck", "Service/Utility Trailer"
 EXTRA_HEAVY = "Extra Heavy (Over 45,000 lbs.)"
 SINGLE_LIMITS = {"100,000", "300,000", "500,000", "1,000,000"}
-CREDIT = "Above underwriting standards, credit applied"
-REVIEW_SOURCES = {"Inspection Report", "Producer or Insured Information", "Underwriting File", "Other"}
+# v27 (2026-12-09 IRPM requirement message): the dropdown texts as the message words them.
+CREDIT = "Above Underwriting standards, credit applied."
+REVIEW_SOURCES = {"Inspection Report", "Producer or Insured Information", "Underwriting File reference", "Other"}
 FACTORS = ("Safety Organization", "Management", "Equipment", "Employees")
 LONG_TEXT = "Written safety procedures and documented driver orientation are in place."
 
@@ -295,20 +296,18 @@ def test_irpm_factors_stay_within_ten_percent_credits_only(sheets):
 def test_irpm_adjustment_is_the_worksheet_net_within_the_irpm_range(sheets):
     for row in sheets["IRPM Worksheet"]:
         for section, header in (("LC", "Liability IRPM Adjustment"), ("PD", "Physical Damage IRPM Adjustment")):
-            if row["Transactions"] == "Cancellation":  # 2026-12-08: no IRPM on a cancellation
-                assert row[header] == "", _case(row)
-                continue
+            # v27 (2026-12-09 call): a Cancellation repeats the previous transaction; no percent sign.
             net = -sum(_percent(row[f"{section} {factor} Credit"]) for factor in FACTORS)
-            assert row[header] == f"{net}%", (_case(row), header)
+            assert row[header] == f"{net}", (_case(row), header)
             assert -40 <= net <= 0
     # 2026-12-08 call: the rulebook picks the adjustment (the model's "5%" is not kept) and splits it.
     totals = {row[header] for row in sheets["IRPM Worksheet"] for header in
               ("Liability IRPM Adjustment", "Physical Damage IRPM Adjustment")} - {""}
-    assert "5%" not in totals and len(totals) > 3
+    assert "5%" not in totals and "5" not in totals and len(totals) > 3
 
 
 def test_irpm_review_source_and_risk_judgment_are_the_707_dropdowns(sheets):
     for row in sheets["IRPM Worksheet"]:
         assert row["Based on review of information contained in"] in REVIEW_SOURCES | {""}
-        modified = {row["Liability IRPM Adjustment"], row["Physical Damage IRPM Adjustment"]} - {"0%", ""}
+        modified = {row["Liability IRPM Adjustment"], row["Physical Damage IRPM Adjustment"]} - {"0", ""}
         assert row["I judge this risk to be"] == (CREDIT if modified else ""), _case(row)

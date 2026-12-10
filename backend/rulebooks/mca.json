@@ -1,6 +1,6 @@
 {
   "lob": "MCA",
-  "version": "25",
+  "version": "28",
   "template": {
     "filename_prefixes": [
       "MCA-input 1.0",
@@ -263,9 +263,12 @@
         "Agent Remarks 2",
         "Agent Remarks 3",
         "Is a formal safety program in operation?",
+        "Is a formal safety program in operation?Explain",
         "Do over 50% of the employees use their autos in the business?",
         "Is there a vehicle maintenance program in operation?",
-        "Does the applicant obtain MVR verifications?"
+        "Is there a vehicle maintenance program in operation?Explain",
+        "Does the applicant obtain MVR verifications?",
+        "Does the applicant obtain MVR verifications?Explain"
       ],
       "Company Information": [
         "Test Case No",
@@ -283,9 +286,10 @@
       "IRPM Worksheet": [
         "Test Case No",
         "Transactions",
-        "IRPM Transaction",
+        "IRPM Adjustment",
         "Liability IRPM Adjustment",
         "Physical Damage IRPM Adjustment",
+        "IRPM Screen",
         "LC Safety Organization Credit",
         "LC Safety Organization Debit",
         "LC Safety Organization Justification",
@@ -1205,10 +1209,7 @@
         "20% Category IV",
         "25% Category IV + Category I",
         "30% Category IV + Category II",
-        "35% Category IV + Category III",
-        "28% Category V + Category I",
-        "32% Category V + Category II",
-        "36% Category V + Category III"
+        "35% Category IV + Category III"
       ],
       "snap_to_allowed": true,
       "randomize": true
@@ -2669,6 +2670,12 @@
       "scenario_constant": true
     },
     {
+      "id": "underwriter_questionaire.is_a_formal_safety_program_in_operation_explain",
+      "sheet": "Underwriter Questionaire",
+      "header": "Is a formal safety program in operation?Explain",
+      "explains": "underwriter_questionaire.is_a_formal_safety_program_in_operation"
+    },
+    {
       "id": "underwriter_questionaire.do_over_50_of_the_employees_use_their_autos_in_the_business",
       "sheet": "Underwriter Questionaire",
       "header": "Do over 50% of the employees use their autos in the business?",
@@ -2693,6 +2700,12 @@
       "scenario_constant": true
     },
     {
+      "id": "underwriter_questionaire.is_there_a_vehicle_maintenance_program_in_operation_explain",
+      "sheet": "Underwriter Questionaire",
+      "header": "Is there a vehicle maintenance program in operation?Explain",
+      "explains": "underwriter_questionaire.is_there_a_vehicle_maintenance_program_in_operation"
+    },
+    {
       "id": "underwriter_questionaire.does_the_applicant_obtain_mvr_verifications",
       "sheet": "Underwriter Questionaire",
       "header": "Does the applicant obtain MVR verifications?",
@@ -2703,6 +2716,12 @@
       "snap_to_allowed": true,
       "randomize": true,
       "scenario_constant": true
+    },
+    {
+      "id": "underwriter_questionaire.does_the_applicant_obtain_mvr_verifications_explain",
+      "sheet": "Underwriter Questionaire",
+      "header": "Does the applicant obtain MVR verifications?Explain",
+      "explains": "underwriter_questionaire.does_the_applicant_obtain_mvr_verifications"
     },
     {
       "id": "company_information.test_case",
@@ -2757,25 +2776,16 @@
         "Yes",
         "No"
       ],
-      "snap_to_allowed": true,
-      "randomize": true
+      "snap_to_allowed": true
     },
     {
       "id": "company_information.declaration_print_option",
       "sheet": "Company Information",
       "header": "Declaration Print Option",
       "allowed_values": [
-        "DO NOT Print",
-        "Print the Declaration and Forms",
-        "Print Only the Declaration (No forms)"
+        "DO NOT Print"
       ],
-      "snap_to_allowed": true,
-      "randomize": true,
-      "weights": [
-        18,
-        1,
-        1
-      ]
+      "snap_to_allowed": true
     },
     {
       "id": "company_information.non_renewal_flag",
@@ -2824,33 +2834,48 @@
     {
       "id": "irpm_worksheet.irpm_transaction",
       "sheet": "IRPM Worksheet",
-      "header": "IRPM Transaction"
+      "header": "IRPM Adjustment",
+      "allowed_values": [
+        "Add",
+        "Edit"
+      ]
     },
     {
       "id": "irpm_worksheet.liability_irpm_adjustment",
       "sheet": "IRPM Worksheet",
-      "header": "Liability IRPM Adjustment"
+      "header": "Liability IRPM Adjustment",
+      "pattern": "0|-[1-9]\\d?|\\+[1-9]\\d?"
     },
     {
       "id": "irpm_worksheet.physical_damage_irpm_adjustment",
       "sheet": "IRPM Worksheet",
-      "header": "Physical Damage IRPM Adjustment"
+      "header": "Physical Damage IRPM Adjustment",
+      "pattern": "0|-[1-9]\\d?|\\+[1-9]\\d?"
+    },
+    {
+      "id": "irpm_worksheet.irpm_screen",
+      "sheet": "IRPM Worksheet",
+      "header": "IRPM Screen",
+      "allowed_values": [
+        "Add",
+        "Edit"
+      ]
     },
     {
       "id": "irpm_worksheet.lc_safety_organization_credit",
       "sheet": "IRPM Worksheet",
       "header": "LC Safety Organization Credit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ],
       "snap_to_allowed": true
     },
@@ -2859,16 +2884,16 @@
       "sheet": "IRPM Worksheet",
       "header": "LC Safety Organization Debit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ]
     },
     {
@@ -2882,16 +2907,16 @@
       "sheet": "IRPM Worksheet",
       "header": "LC Management Credit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ],
       "snap_to_allowed": true
     },
@@ -2900,16 +2925,16 @@
       "sheet": "IRPM Worksheet",
       "header": "LC Management Debit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ]
     },
     {
@@ -2923,16 +2948,16 @@
       "sheet": "IRPM Worksheet",
       "header": "LC Equipment Credit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ],
       "snap_to_allowed": true
     },
@@ -2941,16 +2966,16 @@
       "sheet": "IRPM Worksheet",
       "header": "LC Equipment Debit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ]
     },
     {
@@ -2964,16 +2989,16 @@
       "sheet": "IRPM Worksheet",
       "header": "LC Employees Credit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ],
       "snap_to_allowed": true
     },
@@ -2982,16 +3007,16 @@
       "sheet": "IRPM Worksheet",
       "header": "LC Employees Debit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ]
     },
     {
@@ -3005,16 +3030,16 @@
       "sheet": "IRPM Worksheet",
       "header": "PD Safety Organization Credit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ],
       "snap_to_allowed": true
     },
@@ -3023,16 +3048,16 @@
       "sheet": "IRPM Worksheet",
       "header": "PD Safety Organization Debit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ]
     },
     {
@@ -3046,16 +3071,16 @@
       "sheet": "IRPM Worksheet",
       "header": "PD Management Credit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ],
       "snap_to_allowed": true
     },
@@ -3064,16 +3089,16 @@
       "sheet": "IRPM Worksheet",
       "header": "PD Management Debit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ]
     },
     {
@@ -3087,16 +3112,16 @@
       "sheet": "IRPM Worksheet",
       "header": "PD Equipment Credit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ],
       "snap_to_allowed": true
     },
@@ -3105,16 +3130,16 @@
       "sheet": "IRPM Worksheet",
       "header": "PD Equipment Debit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ]
     },
     {
@@ -3128,16 +3153,16 @@
       "sheet": "IRPM Worksheet",
       "header": "PD Employees Credit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ],
       "snap_to_allowed": true
     },
@@ -3146,16 +3171,16 @@
       "sheet": "IRPM Worksheet",
       "header": "PD Employees Debit",
       "allowed_values": [
-        "1%",
-        "2%",
-        "3%",
-        "4%",
-        "5%",
-        "6%",
-        "7%",
-        "8%",
-        "9%",
-        "10%"
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
       ]
     },
     {
@@ -3169,20 +3194,21 @@
       "sheet": "IRPM Worksheet",
       "header": "Based on review of information contained in",
       "allowed_values": [
+        "Underwriting File reference",
         "Inspection Report",
         "Producer or Insured Information",
-        "Underwriting File",
         "Other"
       ],
-      "snap_to_allowed": true
+      "snap_to_allowed": true,
+      "scenario_constant": true
     },
     {
       "id": "irpm_worksheet.i_judge_this_risk_to_be",
       "sheet": "IRPM Worksheet",
       "header": "I judge this risk to be",
       "allowed_values": [
-        "Above underwriting standards, credit applied",
-        "Below standard risk characteristic, debit applied"
+        "Above Underwriting standards, credit applied.",
+        "Below standard risk characteristics, debit applied."
       ],
       "snap_to_allowed": true
     },
@@ -3486,6 +3512,9 @@
             ]
           }
         }
+      },
+      "back_dated": {
+        "Retroactive": 2
       }
     },
     "coverage_changes": {
@@ -3620,7 +3649,23 @@
           }
         ]
       }
-    ]
+    ],
+    "detail_count_label": {
+      "fields": [
+        "policy.test_case_details",
+        "summary.test_case_details"
+      ],
+      "parts": [
+        [
+          "Driver",
+          "Driver"
+        ],
+        [
+          "Vehicle",
+          "Vehicle"
+        ]
+      ]
+    }
   },
   "lookups": {
     "ma_city_zip": {
@@ -6568,7 +6613,7 @@
       }
     },
     {
-      "id": "company_information_send_ipm_no",
+      "id": "company_information_send_ipm_yes_on_eight_of_ten",
       "target": "company_information.send_ipm",
       "when": {
         "ref": "company_information.transaction_type",
@@ -6576,7 +6621,19 @@
         "value": "Issue From Quote"
       },
       "value": {
-        "literal": "No"
+        "cycle": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No",
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes",
+          "No",
+          "Yes"
+        ],
+        "per": "test_case"
       }
     },
     {
@@ -6592,6 +6649,30 @@
       }
     },
     {
+      "id": "company_information_send_mrb_yes_on_eight_of_ten",
+      "target": "company_information.send_mrb",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "cycle": [
+          "Yes",
+          "Yes",
+          "Yes",
+          "No",
+          "Yes",
+          "Yes",
+          "Yes",
+          "Yes",
+          "No",
+          "Yes"
+        ],
+        "per": "test_case"
+      }
+    },
+    {
       "id": "company_information_send_mrb_blank_after_issuance",
       "target": "company_information.send_mrb",
       "when": {
@@ -6601,6 +6682,18 @@
       },
       "value": {
         "literal": ""
+      }
+    },
+    {
+      "id": "company_information_declaration_print_do_not_print",
+      "target": "company_information.declaration_print_option",
+      "when": {
+        "ref": "company_information.transaction_type",
+        "op": "eq",
+        "value": "Issue From Quote"
+      },
+      "value": {
+        "literal": "DO NOT Print"
       }
     },
     {
@@ -6711,7 +6804,7 @@
         ]
       },
       "value": {
-        "literal": "Above underwriting standards, credit applied"
+        "literal": "Above Underwriting standards, credit applied."
       }
     },
     {
@@ -6810,7 +6903,7 @@
         ]
       },
       "value": {
-        "literal": "Below standard risk characteristic, debit applied"
+        "literal": "Below standard risk characteristics, debit applied."
       }
     },
     {
@@ -7001,6 +7094,38 @@
         "vehicle.freeform_vehicle_transaction",
         "vehicle.delete_loss_payee",
         "vehicle.delete_loss_payee_2"
+      ]
+    },
+    {
+      "sheet": "IRPM Worksheet",
+      "when": {
+        "ref": "irpm_worksheet.transactions",
+        "op": "in",
+        "value": [
+          "Cancellation",
+          "Reinstatement"
+        ]
+      },
+      "keep": [
+        "irpm_worksheet.test_case_no",
+        "irpm_worksheet.transactions",
+        "irpm_worksheet.irpm_transaction",
+        "irpm_worksheet.irpm_screen"
+      ]
+    },
+    {
+      "sheet": "Underwriter Questionaire",
+      "when": {
+        "ref": "underwriter_questionaire.transaction_type",
+        "op": "in",
+        "value": [
+          "Cancellation",
+          "Reinstatement"
+        ]
+      },
+      "keep": [
+        "underwriter_questionaire.test_case_no",
+        "underwriter_questionaire.transaction_type"
       ]
     }
   ],
@@ -7256,12 +7381,6 @@
           ]
         }
       ],
-      "blank_when": {
-        "ref": "irpm_worksheet.transactions",
-        "op": "eq",
-        "value": "Cancellation"
-      },
-      "suffix": "%",
       "negative": [
         {
           "field": "irpm_worksheet.lc_safety_organization_credit",
@@ -7313,7 +7432,8 @@
           "note": "irpm_worksheet.lc_employees_justification",
           "text": "Below Average Condition"
         }
-      ]
+      ],
+      "signed": true
     },
     {
       "id": "irpm_pd",
@@ -7335,12 +7455,6 @@
           ]
         }
       ],
-      "blank_when": {
-        "ref": "irpm_worksheet.transactions",
-        "op": "eq",
-        "value": "Cancellation"
-      },
-      "suffix": "%",
       "negative": [
         {
           "field": "irpm_worksheet.pd_safety_organization_credit",
@@ -7392,7 +7506,81 @@
           "note": "irpm_worksheet.pd_employees_justification",
           "text": "Below Average Condition"
         }
-      ]
+      ],
+      "signed": true,
+      "same_sign_as": "irpm_lc"
+    }
+  ],
+  "change_markers": [
+    {
+      "field": "irpm_worksheet.irpm_transaction",
+      "watch": [
+        "irpm_worksheet.liability_irpm_adjustment",
+        "irpm_worksheet.physical_damage_irpm_adjustment",
+        "irpm_worksheet.lc_safety_organization_credit",
+        "irpm_worksheet.lc_safety_organization_debit",
+        "irpm_worksheet.lc_safety_organization_justification",
+        "irpm_worksheet.lc_management_credit",
+        "irpm_worksheet.lc_management_debit",
+        "irpm_worksheet.lc_management_justification",
+        "irpm_worksheet.lc_equipment_credit",
+        "irpm_worksheet.lc_equipment_debit",
+        "irpm_worksheet.lc_equipment_justification",
+        "irpm_worksheet.lc_employees_credit",
+        "irpm_worksheet.lc_employees_debit",
+        "irpm_worksheet.lc_employees_justification",
+        "irpm_worksheet.pd_safety_organization_credit",
+        "irpm_worksheet.pd_safety_organization_debit",
+        "irpm_worksheet.pd_safety_organization_justification",
+        "irpm_worksheet.pd_management_credit",
+        "irpm_worksheet.pd_management_debit",
+        "irpm_worksheet.pd_management_justification",
+        "irpm_worksheet.pd_equipment_credit",
+        "irpm_worksheet.pd_equipment_debit",
+        "irpm_worksheet.pd_equipment_justification",
+        "irpm_worksheet.pd_employees_credit",
+        "irpm_worksheet.pd_employees_debit",
+        "irpm_worksheet.pd_employees_justification",
+        "irpm_worksheet.based_on_review_of_information_contained_in",
+        "irpm_worksheet.i_judge_this_risk_to_be"
+      ],
+      "first": "Add",
+      "changed": "Edit"
+    },
+    {
+      "field": "irpm_worksheet.irpm_screen",
+      "watch": [
+        "irpm_worksheet.liability_irpm_adjustment",
+        "irpm_worksheet.physical_damage_irpm_adjustment",
+        "irpm_worksheet.lc_safety_organization_credit",
+        "irpm_worksheet.lc_safety_organization_debit",
+        "irpm_worksheet.lc_safety_organization_justification",
+        "irpm_worksheet.lc_management_credit",
+        "irpm_worksheet.lc_management_debit",
+        "irpm_worksheet.lc_management_justification",
+        "irpm_worksheet.lc_equipment_credit",
+        "irpm_worksheet.lc_equipment_debit",
+        "irpm_worksheet.lc_equipment_justification",
+        "irpm_worksheet.lc_employees_credit",
+        "irpm_worksheet.lc_employees_debit",
+        "irpm_worksheet.lc_employees_justification",
+        "irpm_worksheet.pd_safety_organization_credit",
+        "irpm_worksheet.pd_safety_organization_debit",
+        "irpm_worksheet.pd_safety_organization_justification",
+        "irpm_worksheet.pd_management_credit",
+        "irpm_worksheet.pd_management_debit",
+        "irpm_worksheet.pd_management_justification",
+        "irpm_worksheet.pd_equipment_credit",
+        "irpm_worksheet.pd_equipment_debit",
+        "irpm_worksheet.pd_equipment_justification",
+        "irpm_worksheet.pd_employees_credit",
+        "irpm_worksheet.pd_employees_debit",
+        "irpm_worksheet.pd_employees_justification",
+        "irpm_worksheet.based_on_review_of_information_contained_in",
+        "irpm_worksheet.i_judge_this_risk_to_be"
+      ],
+      "first": "Add",
+      "changed": "Edit"
     }
   ]
 }

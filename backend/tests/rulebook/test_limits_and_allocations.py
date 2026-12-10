@@ -172,3 +172,74 @@ def test_allocation_rejects_small_parts_shared_targets_and_bad_ranges(tmp_path):
         _allocation_book(tmp_path, rules=[{"id": "x", "target": "sheet.safety_note", "value": {"literal": "x"}}])
     with pytest.raises(RulebookError, match="unknown or unrelated"):
         _allocation_book(tmp_path, blank_when={"ref": "sheet.missing", "op": "eq", "value": "x"})
+
+
+def _two_coverage_book(tmp_path, *, follower=None, signed=True):
+    """Liability and Physical Damage schedules, as on the MCA IRPM Worksheet."""
+    fields = [{"id": "policy.fleet", "sheet": "Policy", "header": "Fleet"},
+              {"id": "sheet.transaction", "sheet": "IRPM", "header": "Transactions"}]
+    allocations = []
+    for section in ("lc", "pd"):
+        fields.append({"id": f"sheet.{section}_total", "sheet": "IRPM", "header": f"{section} Adjustment"})
+        for factor in FACTORS:
+            for part in ("credit", "debit"):
+                fields.append({"id": f"sheet.{section}_{factor.lower()}_{part}", "sheet": "IRPM",
+                               "header": f"{section} {factor} {part}"})
+        allocation = {
+            "id": f"irpm_{section}", "total": f"sheet.{section}_total", "range": [-40, 25], "suffix": "%",
+            "signed": signed,
+            "negative": [{"field": f"sheet.{section}_{factor.lower()}_credit", "max": 10} for factor in FACTORS],
+            "positive": [{"field": f"sheet.{section}_{factor.lower()}_debit", "max": cap}
+                         for factor, cap in zip(FACTORS, (5, 5, 10, 5))]}
+        allocations.append(allocation)
+    allocations[1].update(follower if follower is not None else {"same_sign_as": "irpm_lc"})
+    return load_rulebook(_write(tmp_path, {"fields": fields, "allocations": allocations}))
+
+
+def _two_coverage_rows(count=60, pins=None):
+    policy = [{"Test Case No": f"TS-{case:02d}-01", "Fleet": "Yes"} for case in range(1, count + 1)]
+    sheet = [{"Test Case No": f"TS-{case:02d}-01", "Transactions": "Endorsement", "lc Adjustment": "",
+              "pd Adjustment": "", **{f"{section} {factor} {part}": "" for section in ("lc", "pd")
+                                      for factor in FACTORS for part in ("credit", "debit")}}
+             for case in range(1, count + 1)]
+    return {"Policy": {"data": policy}, "IRPM": {"data": sheet}}
+
+
+def _total(value: str) -> int:
+    return int(value.rstrip("%") or 0)
+
+
+def test_same_sign_as_keeps_both_coverages_on_one_side_and_signed_writes_a_plus(tmp_path):
+    # irpm-credit-debit-allocation.docx writes debits as "+5%"; the user chose never to mix credit and debit.
+    book = _two_coverage_book(tmp_path)
+    for seed in range(5):
+        rows = apply_rulebook(book, _two_coverage_rows(), driver_count=1, vehicle_count=5, seed=seed)["IRPM"]["data"]
+        pairs = [(_total(row["lc Adjustment"]), _total(row["pd Adjustment"])) for row in rows]
+        assert all(lc * pd >= 0 for lc, pd in pairs), pairs
+        assert {lc > 0 for lc, _ in pairs} == {True, False} and any(pd > 0 for _, pd in pairs)
+        for row in rows:
+            for header in ("lc Adjustment", "pd Adjustment"):
+                total = _total(row[header])
+                assert row[header] == (f"+{total}%" if total > 0 else f"{total}%")
+
+
+def test_same_sign_as_follows_a_pinned_leader(tmp_path):
+    from app.rulebook.scenario_overrides import parse_overrides
+    book = _two_coverage_book(tmp_path)
+    overrides, _ = parse_overrides(book, [{"scenario": case, "field": "sheet.lc_total", "value": value}
+                                          for case, value in ((1, "+20%"), (2, "-20%"))])
+    for seed in range(8):
+        rows = apply_rulebook(book, _two_coverage_rows(2), driver_count=1, vehicle_count=5, seed=seed,
+                              overrides=overrides)["IRPM"]["data"]
+        assert rows[0]["lc Adjustment"] == "+20%" and _total(rows[0]["pd Adjustment"]) >= 0
+        assert rows[1]["lc Adjustment"] == "-20%" and _total(rows[1]["pd Adjustment"]) <= 0
+        assert rows[0]["lc Safety debit"] == "5%" and rows[0]["lc Equipment debit"] == "10%"
+
+
+def test_same_sign_as_and_signed_are_validated(tmp_path):
+    with pytest.raises(RulebookError, match="same_sign_as"):
+        _two_coverage_book(tmp_path, follower={"same_sign_as": "irpm_missing"})
+    with pytest.raises(RulebookError, match="same_sign_as"):
+        _two_coverage_book(tmp_path, follower={"same_sign_as": "irpm_pd"})  # itself / not an earlier one
+    with pytest.raises(RulebookError, match="signed"):
+        _two_coverage_book(tmp_path, signed="yes")

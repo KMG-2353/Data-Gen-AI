@@ -106,7 +106,10 @@ class Allocation:
     pinned total is split as given). A negative total fills the ``negative`` parts in
     order, each up to its maximum; a positive one the ``positive`` parts; the other side
     and the notes of unfilled parts are blank. ``blank_when`` leaves the total and every
-    part blank. Values are whole numbers followed by ``suffix``."""
+    part blank. Values are whole numbers followed by ``suffix``; ``signed`` writes a plus
+    sign on a positive total (``+5%``). ``same_sign_as`` names an earlier allocation whose
+    total on the same row sets this one's side: never positive when that one is negative,
+    never negative when it is positive (MCA: a transaction never mixes credit and debit)."""
     id: str
     sheet: str
     total: str
@@ -117,6 +120,8 @@ class Allocation:
     positive: tuple[AllocationPart, ...]
     blank_when: dict[str, Any] | None = None
     suffix: str = ""
+    signed: bool = False
+    same_sign_as: str | None = None
 
     def headers(self) -> frozenset[str]:
         parts = self.negative + self.positive
@@ -181,10 +186,42 @@ class DetailChanges:
     when an Add created it, otherwise the last requested position (count). The
     deleted position keeps its row on the Delete transaction. Edit marks detail 1
     and moves each ``edits`` field to a different option.
+
+    ``back_dated`` maps a transaction to how many steps back its date lies (MCA: a
+    Retroactive takes the date of the transaction before its predecessor). Its rows
+    are the records of that transaction, with the values they had then, and the
+    transaction after it continues from the one before it.
     """
     transactions: frozenset[str]
     rotation: tuple[str, ...]
     sheets: tuple[DetailChangeSheet, ...]
+    back_dated: tuple[tuple[str, int], ...] = ()
+
+    def steps_back(self, transaction: str, step_index: int) -> int | None:
+        """Steps back to the transaction whose records a back-dated row shows (None: not back-dated)."""
+        back = dict(self.back_dated).get(transaction)
+        return back if back is not None and step_index >= back else None
+
+
+@dataclass(frozen=True)
+class CountLabel:
+    """``structure.detail_count_label``: each row of the label fields states the detail
+    records its transaction has, e.g. ``3 Driver & 2 Vehicle`` (rows on the Driver and
+    Vehicle sheets for that test case and transaction, after rows are dropped)."""
+    fields: tuple[tuple[str, str], ...]              # (sheet, header) written per transaction
+    parts: tuple[tuple[str, str], ...]               # (detail sheet, noun), joined by " & "
+
+
+@dataclass(frozen=True)
+class ChangeMarker:
+    """``change_markers``: the field is ``first`` on a test case's first transaction,
+    ``changed`` on a later one where any ``watch`` value differs from the previous
+    transaction, blank otherwise (MCA: IRPM Adjustment and IRPM Screen Add / Edit)."""
+    sheet: str
+    header: str
+    watch: tuple[str, ...]
+    first: str
+    changed: str
 
 
 @dataclass(frozen=True)
@@ -268,6 +305,8 @@ class Rulebook:
     coverage_changes: CoverageChanges | None = None
     part_deletes: tuple[PartDelete, ...] = ()
     allocations: tuple[Allocation, ...] = ()
+    count_label: CountLabel | None = None
+    change_markers: tuple[ChangeMarker, ...] = ()
 
 
 def scenario_path_index(path_count: int, path_cycle: tuple[int, ...], scenario: int) -> int:
@@ -638,7 +677,8 @@ def _parse_allocations(raw: Any, by_id: dict[str, Field]) -> tuple[Allocation, .
     result: list[Allocation] = []
     for item in raw:
         if (not isinstance(item, dict) or not isinstance(item.get("id"), str) or item.get("total") not in by_id
-                or set(item) - {"id", "total", "range", "ranges", "blank_when", "suffix", "negative", "positive"}):
+                or set(item) - {"id", "total", "range", "ranges", "blank_when", "suffix", "negative", "positive",
+                                "signed", "same_sign_as"}):
             raise RulebookError("invalid allocation definition")
         owner = f"allocation {item['id']}"
         sheet = by_id[item["total"]].sheet
@@ -654,6 +694,12 @@ def _parse_allocations(raw: Any, by_id: dict[str, Field]) -> tuple[Allocation, .
         suffix = item.get("suffix", "")
         if not isinstance(suffix, str):
             raise RulebookError(f"{owner} suffix must be text")
+        signed = item.get("signed", False)
+        if type(signed) is not bool:
+            raise RulebookError(f"{owner} signed must be true or false")
+        leader = item.get("same_sign_as")
+        if leader is not None and not any(earlier.id == leader and earlier.sheet == sheet for earlier in result):
+            raise RulebookError(f"{owner} same_sign_as must name an earlier allocation of {sheet}")
         sides = {}
         for side in ("negative", "positive"):
             parts = []
@@ -674,7 +720,7 @@ def _parse_allocations(raw: Any, by_id: dict[str, Field]) -> tuple[Allocation, .
                     part.maximum for part in sides["positive"]):
                 raise RulebookError(f"{owner} parts cannot hold the range {low}..{high}")
         allocation = Allocation(item["id"], sheet, by_id[item["total"]].header, minimum, maximum, tuple(ranges),
-                                sides["negative"], sides["positive"], blank_when, suffix)
+                                sides["negative"], sides["positive"], blank_when, suffix, signed, leader)
         amounts = [part.header for part in allocation.negative + allocation.positive]
         notes = {part.note for part in allocation.negative + allocation.positive if part.note}
         if len(set(amounts)) != len(amounts) or allocation.total in set(amounts) | notes or notes & set(amounts):
@@ -692,8 +738,9 @@ def _parse_detail_changes(raw: Any, by_id: dict[str, Field], paths: tuple[tuple[
                           detail_sheets: frozenset[str]) -> DetailChanges | None:
     if raw is None:
         return None
-    if not isinstance(raw, dict) or set(raw) != {"transactions", "rotation", "sheets"}:
-        raise RulebookError("detail_changes needs transactions, rotation and sheets")
+    if not isinstance(raw, dict) or not {"transactions", "rotation", "sheets"} <= set(raw) or set(raw) - {
+            "transactions", "rotation", "sheets", "back_dated"}:
+        raise RulebookError("detail_changes needs transactions, rotation and sheets (and optional back_dated)")
     transactions, rotation, sheets = raw["transactions"], raw["rotation"], raw["sheets"]
     later_steps = {step for path in paths for step in path[1:]}
     if not isinstance(transactions, list) or not transactions or not all(
@@ -722,7 +769,12 @@ def _parse_detail_changes(raw: Any, by_id: dict[str, Field], paths: tuple[tuple[
             edits.append((field.header, tuple(choices)))
         parsed.append(DetailChangeSheet(sheet, action.header, kind_field.header,
                                         tuple((kind, options[kind]) for kind in _CHANGE_KINDS), tuple(edits)))
-    return DetailChanges(frozenset(transactions), tuple(rotation), tuple(parsed))
+    back_dated = raw.get("back_dated") or {}
+    if not isinstance(back_dated, dict) or not all(
+            isinstance(name, str) and name in later_steps and name not in transactions
+            and type(back) is int and back >= 2 for name, back in back_dated.items()):
+        raise RulebookError("detail_changes back_dated maps a later transaction without a change to 2+ steps back")
+    return DetailChanges(frozenset(transactions), tuple(rotation), tuple(parsed), tuple(back_dated.items()))
 
 
 def detail_change_plan(changes: DetailChanges, path: tuple[str, ...], scenario: int,
@@ -738,6 +790,8 @@ def detail_change_plan(changes: DetailChanges, path: tuple[str, ...], scenario: 
     Delete removes it when an Add created it, else position ``count``. An Add
     while the extra position exists or without one (``has_extra`` False), and a
     Delete that would leave no driver/vehicle (``count`` 1), become an Edit.
+    A ``back_dated`` transaction has the positions that existed after the
+    transaction whose date it takes and changes nothing for the steps after it.
     """
     kinds: list[str | None] = [None] * len(path)
     for occurrence, step in enumerate(i for i, name in enumerate(path) if i and name in changes.transactions):
@@ -745,7 +799,14 @@ def detail_change_plan(changes: DetailChanges, path: tuple[str, ...], scenario: 
     extra, last = False, True
     extra_rows: list[bool] = []
     last_rows: list[bool] = []
+    after: list[tuple[bool, bool]] = []          # (extra, last) once each step is done
     for step, kind in enumerate(kinds):
+        back = changes.steps_back(path[step], step)
+        if back is not None:
+            extra_rows.append(after[step - back][0])
+            last_rows.append(after[step - back][1])
+            after.append((extra, last))
+            continue
         if (kind == "add" and (extra or not has_extra)) or (
                 kind == "delete" and not extra and not (last and count > 1)):
             kind = kinds[step] = "edit"
@@ -757,6 +818,7 @@ def detail_change_plan(changes: DetailChanges, path: tuple[str, ...], scenario: 
                 extra = False
             else:
                 last = False
+        after.append((extra, last))
     return tuple(kinds), tuple(extra_rows), tuple(last_rows)
 
 
@@ -896,6 +958,48 @@ def _parse_part_deletes(raw: Any, by_id: dict[str, Field], paths: tuple[tuple[st
     return tuple(result)
 
 
+def _parse_count_label(raw: Any, by_id: dict[str, Field], detail_sheets: frozenset[str]) -> CountLabel | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or set(raw) != {"fields", "parts"}:
+        raise RulebookError("detail_count_label needs fields and parts")
+    fields, parts = raw["fields"], raw["parts"]
+    if not isinstance(fields, list) or not fields or not all(isinstance(ref, str) and ref in by_id for ref in fields):
+        raise RulebookError("detail_count_label fields must be known field IDs")
+    if not isinstance(parts, list) or not parts or not all(
+            isinstance(part, list) and len(part) == 2 and part[0] in detail_sheets
+            and isinstance(part[1], str) and part[1] for part in parts):
+        raise RulebookError("detail_count_label parts must be [detail sheet, noun] pairs")
+    return CountLabel(tuple((by_id[ref].sheet, by_id[ref].header) for ref in fields),
+                      tuple((sheet, noun) for sheet, noun in parts))
+
+
+def _parse_change_markers(raw: Any, by_id: dict[str, Field], transaction_sheets: frozenset[str]
+                          ) -> tuple[ChangeMarker, ...]:
+    if not isinstance(raw, list):
+        raise RulebookError("change_markers must be a list")
+    result = []
+    for item in raw:
+        if not isinstance(item, dict) or set(item) != {"field", "watch", "first", "changed"}:
+            raise RulebookError("change_markers entries need field, watch, first and changed")
+        field = by_id.get(item["field"])
+        if field is None or field.sheet not in transaction_sheets:
+            raise RulebookError("a change marker must be a field of a transaction sheet")
+        watch = item["watch"]
+        if not isinstance(watch, list) or not watch or not all(
+                ref in by_id and by_id[ref].sheet == field.sheet and ref != item["field"] for ref in watch):
+            raise RulebookError(f"change marker {field.id} must watch other fields of {field.sheet}")
+        for key in ("first", "changed"):
+            value = item[key]
+            if not isinstance(value, str) or not value or (field.allowed_values and value not in field.allowed_values):
+                raise RulebookError(f"change marker {field.id} {key} must be one of its options")
+        result.append(ChangeMarker(field.sheet, field.header, tuple(by_id[ref].header for ref in watch),
+                                   item["first"], item["changed"]))
+    if len({(marker.sheet, marker.header) for marker in result}) != len(result):
+        raise RulebookError("change_markers lists a field twice")
+    return tuple(result)
+
+
 def load_rulebook(path: Path) -> Rulebook:
     """Parse and validate a local rulebook file before generation begins."""
     raw = path.read_bytes()
@@ -932,11 +1036,20 @@ def load_rulebook(path: Path) -> Rulebook:
     if any((by_id[target].sheet, by_id[target].header) in allocated
            for target in [rule.target for rule in rules] + [link.target for link in links]):
         raise RulebookError("a field an allocation writes cannot be a rule or link target")
+    count_label = _parse_count_label(data.get("structure", {}).get("detail_count_label"), by_id,
+                                     groups["detail_sheets"])
+    change_markers = _parse_change_markers(data.get("change_markers", []), by_id, groups["transaction_sheets"])
+    owned = {(by_id[target].sheet, by_id[target].header) for target in
+             [rule.target for rule in rules] + [link.target for link in links]} | allocated
+    written = list(count_label.fields if count_label else ()) + [(m.sheet, m.header) for m in change_markers]
+    if any(cell in owned for cell in written) or len(set(written)) != len(written):
+        raise RulebookError("a count label or change marker field cannot have another owner")
     return Rulebook(data["lob"], data["version"], sha256(raw).hexdigest(), fields,
                     rules, names, sheets, paths, groups["transaction_sheets"],
                     groups["scenario_sheets"], groups["detail_sheets"], label, group, detail_counts, lookups,
                     groups["detail_count_from"], carry_forward, links, hidden, detail_changes,
-                    groups["path_cycle"], coverage_changes, part_deletes, allocations)
+                    groups["path_cycle"], coverage_changes, part_deletes, allocations, count_label,
+                    change_markers)
 
 
 def _rulebook_root() -> Path:
@@ -1359,10 +1472,12 @@ def _allocate(book: Rulebook, output: dict[str, dict[str, Any]], fields: dict[st
               policies: dict[str | None, dict[str, Any]], context: dict[str, int],
               pinned: frozenset[tuple[str, int, str]] = frozenset(), seed: int = 0) -> None:
     """Write every ``Allocation``: pick (or read a pinned) total, split it over the parts."""
+    totals: dict[str, dict[int, int]] = {}  # allocation id -> row index -> total (blank rows absent)
     for allocation in book.allocations:
         payload = output.get(allocation.sheet)
         if payload is None:
             continue
+        written = totals.setdefault(allocation.id, {})
         for row_index, row in enumerate(payload["data"]):
             if allocation.total not in row:
                 if allocation.total in payload.get("unique_headers", ()):
@@ -1375,6 +1490,13 @@ def _allocate(book: Rulebook, output: dict[str, dict[str, Any]], fields: dict[st
                 low, high = next(((low, high) for when, low, high in allocation.ranges
                                   if _fires(when, fields, row, allocation.sheet, policy_row, context)),
                                  (allocation.minimum, allocation.maximum))
+                leader = totals.get(allocation.same_sign_as, {}).get(row_index) if allocation.same_sign_as else None
+                if leader is not None and leader < 0:
+                    high = min(high, 0)
+                elif leader is not None and leader > 0:
+                    low = max(low, 0)
+                if low > high:  # the leader's side is outside this range: no modification
+                    low = high = 0
                 if (allocation.sheet, row_index, allocation.total) in pinned:
                     given = str(row[allocation.total] or "")
                     number = to_number(given[:-len(allocation.suffix)] if allocation.suffix and
@@ -1383,7 +1505,9 @@ def _allocate(book: Rulebook, output: dict[str, dict[str, Any]], fields: dict[st
                 else:
                     total = shuffled_pick(row_index, range(low, high + 1),
                                           seed=seed * 101 + column_seed(allocation.total))
-                cells[allocation.total] = f"{total}{allocation.suffix}"
+                written[row_index] = total
+                sign = "+" if allocation.signed and total > 0 else ""
+                cells[allocation.total] = f"{sign}{total}{allocation.suffix}"
                 remaining = abs(total)
                 for part in allocation.negative if total < 0 else allocation.positive if total > 0 else ():
                     share = min(part.maximum, remaining)
@@ -1397,6 +1521,48 @@ def _allocate(book: Rulebook, output: dict[str, dict[str, Any]], fields: dict[st
                     row[header] = value
 
 
+def _label_counts(book: Rulebook, output: dict[str, dict[str, Any]],
+                  pinned: frozenset[tuple[str, int, str]] = frozenset()) -> None:
+    """Write ``detail_count_label``: per transaction, the detail rows each part's sheet has."""
+    label = book.count_label
+    if label is None:
+        return
+    counts: dict[str, dict[tuple[str, str], int]] = {}
+    for sheet, _ in label.parts:
+        per_step = counts.setdefault(sheet, {})
+        for row in output.get(sheet, {}).get("data", []):
+            parts = _case_parts(row)
+            if parts is not None:
+                per_step[(parts[0], parts[1])] = per_step.get((parts[0], parts[1]), 0) + 1
+    if not all(sheet in output for sheet, _ in label.parts):
+        return  # a workbook without one of the counted sheets keeps its labels
+    for sheet, header in label.fields:
+        for row_index, row in enumerate(output.get(sheet, {}).get("data", [])):
+            parts = _case_parts(row)
+            if parts is None or header not in row or (sheet, row_index, header) in pinned:
+                continue
+            row[header] = " & ".join(f"{counts[part].get((parts[0], parts[1]), 0)} {noun}"
+                                     for part, noun in label.parts)
+
+
+def _mark_changes(book: Rulebook, output: dict[str, dict[str, Any]],
+                  pinned: frozenset[tuple[str, int, str]] = frozenset()) -> None:
+    """Write each ``change_markers`` field from the final values of consecutive transactions."""
+    for marker in book.change_markers:
+        previous: dict[str, tuple[Any, ...]] = {}
+        for row_index, row in enumerate(output.get(marker.sheet, {}).get("data", [])):
+            parts = _case_parts(row)
+            if parts is None or marker.header not in row:
+                continue
+            values = tuple(_option_key(row.get(header, "")) for header in marker.watch)
+            before = previous.get(parts[0])
+            previous[parts[0]] = values
+            if (marker.sheet, row_index, marker.header) in pinned:
+                continue
+            row[marker.header] = (marker.first if before is None
+                                  else marker.changed if values != before else "")
+
+
 def _conflict(owner: str, sheet: str, row: dict[str, Any], header: str, owner_value: Any) -> dict[str, Any]:
     case = next((str(value) for key, value in row.items() if _is_case_header(key) and value), "")
     return {"owner": owner, "sheet": sheet, "case": case, "header": header,
@@ -1408,28 +1574,37 @@ def _carry_forward(book: Rulebook, output: dict[str, dict[str, Any]], fields: di
                    pinned: frozenset[tuple[str, int, str]] = frozenset(),
                    sheets: frozenset[str] | None = None) -> None:
     """Repeat the previous transaction's row where the rulebook says nothing changes
-    (only on ``sheets`` when given)."""
+    (only on ``sheets`` when given). A ``back_dated`` detail row repeats the row of the
+    transaction whose date it takes, and the next transaction repeats the one before it."""
+    changes = book.detail_changes
+    named = {spec.sheet: spec.transaction_type for spec in changes.sheets} if changes else {}
     for entry in book.carry_forward:
         payload = output.get(entry.sheet)
         if payload is None or (sheets is not None and entry.sheet not in sheets):
             continue
         previous: dict[tuple[str, str], dict[str, Any]] = {}
+        history: dict[tuple[str, str], dict[int, dict[str, Any]]] = {}
         refs = [fields[ref] for ref in _references(entry.when)]
         for row_index, row in enumerate(payload["data"]):
             parts = _case_parts(row)
             if parts is None:
                 continue
             key = (parts[0], parts[2])
+            step = int(parts[1]) if parts[1].isdigit() else 0
+            back = (changes.steps_back(str(row.get(named[entry.sheet]) or ""), step - 1)
+                    if entry.sheet in named and step else None)
             policy_row = row if entry.sheet == "Policy" else policies.get(_case_id(row))
             if not all(ref.header in (row if ref.sheet == entry.sheet else policy_row or {}) for ref in refs):
                 continue  # an ad hoc upload without the condition's column
-            before = previous.get(key)
+            before = history.get(key, {}).get(step - back) if back is not None else previous.get(key)
             if before is not None and _fires(entry.when, fields, row, entry.sheet, policy_row, context):
                 for header in row:
                     if (header in before and header not in entry.keep and not _is_case_header(header)
                             and (entry.sheet, row_index, header) not in pinned):
                         row[header] = before[header]
-            previous[key] = row
+            history.setdefault(key, {})[step] = row
+            if back is None:
+                previous[key] = row
 
 
 def apply_links(book: Rulebook, data: dict[str, dict[str, Any]],
@@ -1541,7 +1716,10 @@ def _mark_detail_changes(book: Rulebook, output: dict[str, dict[str, Any]], driv
                 rows[index][spec.action] = labels[kind]
                 owned.add((spec.sheet, index, spec.action))
                 if kind == "edit" and position:
-                    previous = steps[order[position - 1]].get(1)
+                    # The edit moves away from the latest record, not from back-dated rows.
+                    earlier = next((step_before for before, step_before in reversed(list(enumerate(order[:position])))
+                                    if changes.steps_back(names[(case, step_before)], before) is None), None)
+                    previous = steps[earlier].get(1) if earlier is not None else None
                     if previous is not None:
                         edits.append((spec, index, previous))
     return owned, edits, drops
@@ -1767,7 +1945,9 @@ def apply_rulebook(book: Rulebook, generated: dict[str, dict[str, Any]],
         output[sheet]["data"] = [output[sheet]["data"][index] for index in kept]
         pinned = frozenset((name, moved[index] if name == sheet else index, header)
                            for name, index, header in pinned if name != sheet or index in moved)
+    _label_counts(book, output, pinned)  # after the drops, so each label counts the rows that remain
     apply_links(book, output, pinned, found)
+    _mark_changes(book, output, pinned)  # last: compares the final values of consecutive transactions
     if conflicts is not None:
         seen: set[tuple[Any, ...]] = set()
         for item in found:

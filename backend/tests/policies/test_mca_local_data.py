@@ -180,9 +180,9 @@ def test_private_excel_text_cannot_become_an_output_formula(monkeypatch, tmp_pat
 
 def _with_irpm(generated):
     generated["IRPM Worksheet"] = {
-        "original_headers": ["Test Case No", "IRPM Transaction", "LC Management Credit"],
-        "unique_headers": ["Test Case No", "IRPM Transaction", "LC Management Credit"],
-        "data": [{"Test Case No": f"TS-01-{step:02d}", "IRPM Transaction": "Yes", "LC Management Credit": "10"}
+        "original_headers": ["Test Case No", "IRPM Adjustment", "LC Management Credit"],
+        "unique_headers": ["Test Case No", "IRPM Adjustment", "LC Management Credit"],
+        "data": [{"Test Case No": f"TS-01-{step:02d}", "IRPM Adjustment": "Yes", "LC Management Credit": "10"}
                  for step in range(1, 5)],
     }
     return generated

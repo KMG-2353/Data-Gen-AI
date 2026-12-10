@@ -308,7 +308,7 @@ def test_mca_irpm_worksheet_is_a_transaction_sheet():
     instruction = "MCA DRIVER COUNT: 3. MCA VEHICLE COUNT: 2."
     assert handler.detect_sheet_type("IRPM Worksheet") == "transaction"
     assert handler.build_sheet_context("IRPM Worksheet", policies, None, 5, instruction)[0] == 5
-    rows = [{"Test Case No": "x", "Transactions": "x", "IRPM Transaction": "Yes"} for _ in range(5)]
+    rows = [{"Test Case No": "x", "Transactions": "x", "IRPM Adjustment": "Yes"} for _ in range(5)]
     result = handler.post_process(rows, "IRPM Worksheet", instruction, {"Policy": policies})
     assert [row["Test Case No"] for row in result] == [f"TS-01-{step:02d}" for step in range(1, 6)]
     assert [row["Transactions"] for row in result] == [row["Transactions"] for row in policies]

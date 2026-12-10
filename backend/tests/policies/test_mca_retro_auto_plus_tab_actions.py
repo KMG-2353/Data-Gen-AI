@@ -140,6 +140,10 @@ def test_a_delete_removes_one_of_the_issued_records(sheets, sheet, count):
                 deletes += 1
                 if step + 1 < len(path):  # one record fewer next time, unless that transaction adds one
                     expected = per_step[step] - 1 + ("Add" in actions[step + 1])
+                    if path[step + 1] == "Retroactive":
+                        # v27 (2026-12-09 call): the Retroactive takes the date before the Delete,
+                        # so it shows the records of that date, the deleted one included.
+                        expected = per_step[step]
                     assert per_step[step + 1] == expected, (sheet, scenario, per_step)
         assert per_step[0] == count
     assert deletes, "the rotation gives some test cases a Delete"

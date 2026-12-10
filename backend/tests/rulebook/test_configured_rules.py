@@ -267,6 +267,7 @@ def test_transaction_path_changes_from_configuration(tmp_path):
     original["structure"]["transaction_paths"] = [["New Business", "Endorsement", "Cancellation", "Rewrite"]]
     original["structure"].pop("path_cycle")
     original["structure"]["detail_changes"]["transactions"] = ["Endorsement"]
+    original["structure"]["detail_changes"].pop("back_dated")  # no Retroactive on these paths
     path = tmp_path / "mca.json"
     path.write_text(json.dumps(original))
     handler = handler_from_rulebook(load_rulebook(path))
@@ -610,11 +611,10 @@ def test_mca_vehicle_template_dropdowns_are_randomized():
     doc = {field.header for field in book.fields if field.randomize and field.sheet == "Drive Other Car"}
     assert doc == {"Collision", "Comprehensive", "# of Individuals"}
     # v21 (2026-11-26 call): Loss Payee types on the Hired / Non-Owned tabs, # of Partners, NONOWN-PRTNR.
-    # v23 (2026-12-02 calls): snowplowing, Residential/Other and the fleet questions; Send MRB and
-    # Declaration Print Option on Company Information.
+    # v23 (2026-12-02 calls): snowplowing, Residential/Other and the fleet questions. v27 (2026-12-09 call):
+    # Send MRB and Declaration Print Option are rules now (Yes on 8 of 10; always DO NOT Print).
     assert {field.sheet for field in book.fields if field.randomize} == set(by_sheet) | {
-        "Drive Other Car", "Hired Vehicle Coverage", "Non Owned Vehicle", "Underwriter Questionaire",
-        "Company Information"}
+        "Drive Other Car", "Hired Vehicle Coverage", "Non Owned Vehicle", "Underwriter Questionaire"}
     # v22 (2026-11-30 call): Auto Plus Endorsement is Yes/No per test case. v24 (2026-12-03 call):
     # NONOWN-PRTNR, FreeForm Type and FreeForm Rental are set by per-test-case rules, not picked.
     assert by_sheet["Policy"] == {"Phone Type", "New Carrier", "Cancel Method", "Auto Plus Endorsement"}
@@ -632,7 +632,8 @@ def test_mca_vehicle_template_dropdowns_are_randomized():
     # v24 also picks Excess Hired, # of Employees and Employees as Addl Insureds on the coverage tabs
     # (kept only on a covered entry row, so they never depend on the model's Policy flag).
     assert {"Excess Hired (If Any)", "# of Employees (If Any)", "Employees as Addl Insureds?"} <= randomized
-    assert len(by_sheet["Vehicle"]) == 26 and len(randomized) == 46  # v25: + Driver Named Insured
+    # v25: + Driver Named Insured; v27: - Send MRB and Declaration Print Option (rules now).
+    assert len(by_sheet["Vehicle"]) == 26 and len(randomized) == 44
 
 
 TRUCK, TRAILER = "Truck", "Service/Utility Trailer"

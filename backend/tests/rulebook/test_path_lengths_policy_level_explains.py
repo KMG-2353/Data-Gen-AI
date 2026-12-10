@@ -71,6 +71,7 @@ def test_mca_handler_plans_rows_of_unequal_paths(tmp_path):
                                                   ["Issue From Quote", "New Business", "Endorsement"]]
     original["structure"]["path_cycle"] = [0, 1]
     original["structure"]["detail_changes"]["transactions"] = ["Endorsement"]
+    original["structure"]["detail_changes"].pop("back_dated")  # no Retroactive on these paths
     path = tmp_path / "mca.json"
     path.write_text(json.dumps(original))
     handler = handler_from_rulebook(load_rulebook(path))

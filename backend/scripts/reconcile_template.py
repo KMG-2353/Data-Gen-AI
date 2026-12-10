@@ -72,13 +72,13 @@ def unique_headers(headers: list[str]) -> list[str]:
 
 def field_refs(node) -> set[str]:
     """Every string value under a ``ref``/``target``/``source``/``field``/``total``/``note``/``at_most``
-    key or ``keep`` list."""
+    key or ``keep``/``watch``/``fields`` list."""
     found: set[str] = set()
     if isinstance(node, dict):
         for key, value in node.items():
             if key in {"ref", "target", "source", "field", "total", "note", "at_most"} and isinstance(value, str):
                 found.add(value)
-            elif key == "keep" and isinstance(value, list):
+            elif key in {"keep", "watch", "fields"} and isinstance(value, list):
                 found.update(v for v in value if isinstance(v, str))
             else:
                 found |= field_refs(value)
@@ -171,7 +171,7 @@ def reconcile(book: dict, new_sheets: dict[str, list[str]], renames: dict[tuple[
     for field in fields:
         if field.get("at_most") in dropped_ids:
             report["blocking"].append(f"field {field['id']} at_most names removed field {field['at_most']}")
-    for section in ("carry_forward", "links", "allocations"):
+    for section in ("carry_forward", "links", "allocations", "change_markers"):
         for entry in book.get(section, []):
             if section == "carry_forward":
                 gone = set(entry.get("keep", [])) & dropped_ids
@@ -189,6 +189,9 @@ def reconcile(book: dict, new_sheets: dict[str, list[str]], renames: dict[tuple[
 
     structure = book.get("structure")
     if structure:
+        label_hits = field_refs(structure.get("detail_count_label")) & dropped_ids
+        if label_hits:
+            report["blocking"].append(f"structure detail_count_label uses removed {sorted(label_hits)}")
         for group in GROUPS:
             if group in structure:
                 structure[group] = [s for s in structure[group] if s in new_sheets]

@@ -127,3 +127,15 @@ def test_allocation_or_at_most_on_a_removed_field_blocks_the_write():
     _, report = reconcile(book, NEW, {}, {"IRPM": "transaction_sheets"})
     assert any("at_most names removed field policy.old_field" in item for item in report["blocking"])
     assert any(item.startswith("allocation ") and "cover.limit" in item for item in report["blocking"])
+
+
+def test_a_change_marker_or_count_label_on_a_removed_field_blocks_the_write():
+    # v27 (2026-12-09): change_markers watch fields and detail_count_label names its label fields.
+    book = copy.deepcopy(BOOK)
+    book["change_markers"] = [{"field": "cover.delete_coverage", "watch": ["cover.limit"],
+                               "first": "Add", "changed": "Edit"}]
+    book.setdefault("structure", {})["detail_count_label"] = {"fields": ["policy.old_field"],
+                                                              "parts": [["Driver", "Driver"]]}
+    _, report = reconcile(book, NEW, {}, {"IRPM": "transaction_sheets"})
+    assert any(item.startswith("change_marker ") and "cover.limit" in item for item in report["blocking"])
+    assert any("detail_count_label uses removed ['policy.old_field']" in item for item in report["blocking"])

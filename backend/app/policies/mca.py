@@ -91,8 +91,8 @@ _POLICY_ENDORSEMENT_HINT = (
 # 2026-12-08 call: the rulebook `allocations` pick each IRPM Adjustment (-40..0, or -40..+25 with
 # Fleet Vehicles? Yes) and split it into credits or debits with the portal's justifications.
 _IRPM_HINT = (
-    " IRPM Worksheet: the IRPM Adjustments, every Credit, Debit and Justification, and "
-    "\"I judge this risk to be\" are set automatically; leave them blank."
+    " IRPM Worksheet: the IRPM Adjustment and IRPM Screen markers, the two IRPM Adjustments, every Credit, Debit and "
+    "Justification, and \"I judge this risk to be\" are set automatically; leave them blank."
 )
 # 2026-12-08 call: Prior Coverage is No on every test case, so the prior-carrier fields stay blank.
 _UNDERWRITER_HINT = (

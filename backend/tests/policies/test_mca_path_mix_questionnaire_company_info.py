@@ -307,7 +307,8 @@ def test_company_information_entry_row_values(sheets):
     assert len(entries) == SCENARIOS
     for row in entries:
         assert row["CAR ID Code"] == "0 - Voluntary Retained"
-        assert (row["Send IPM"], row["Non-Renewal Flag"], row["Print Non-Renewal Notice"]) == ("No", "No", "No")
+        assert (row["Non-Renewal Flag"], row["Print Non-Renewal Notice"]) == ("No", "No")
+        assert row["Send IPM"] in {"Yes", "No"}  # v27 (2026-12-09 call): Yes on 8 of 10 test cases
         assert row["Non-Renew Reason"] == "" and row["Send MRB"] in {"Yes", "No"}
         assert row["New Business Add Date"] == effective[_case(row)[0]]
 
